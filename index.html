@@ -3,405 +3,553 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borne des Énigmes de Noël — Parcours Interactif</title>
+    <title>Borne d'Énigmes de Noël — Sauver la Fabrique de Jouets</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        /* =====================================================================
+           DESIGN TOKENS & FESTIVE WINTER THEME
+           ===================================================================== */
         :root {
             --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
             --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --pine-dark: #143628;
+            --pine-mid: #1f513c;
+            --festive-red: #c82828;
+            --festive-red-dark: #991b1b;
+            --warm-gold: #eab308;
+            --snow-card: #fffdf9;
+            --ink-main: #13221c;
+            --ink-muted: #4b5d54;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             font-family: var(--font-sans);
-            background: radial-gradient(circle at top left, #fef9c3 0%, #fff7ed 36%, #f0fdf4 74%, #eff6ff 100%);
+            color: var(--ink-main);
+            background:
+                radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.16), transparent 34%),
+                radial-gradient(circle at 88% 14%, rgba(220, 38, 38, 0.12), transparent 36%),
+                linear-gradient(165deg, #132a21 0%, #1c3d30 42%, #244738 100%);
             min-height: 100vh;
-            color: #0f172a;
+            margin: 0;
             overflow-x: hidden;
+            position: relative;
         }
 
         .font-display {
             font-family: var(--font-display);
         }
 
-        /* Guirlande lumineuse discrète en haut de l'écran */
-        .garland-wire {
+        /* =====================================================================
+           STRICT SCREEN & MODAL VISIBILITY (.active REQUIRED)
+           ===================================================================== */
+        .screen {
+            display: none;
+            width: 100%;
+        }
+
+        .screen.active {
+            display: block;
+            animation: screenFadeIn 0.28s ease-out;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(9, 18, 14, 0.72);
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            animation: screenFadeIn 0.2s ease-out;
+        }
+
+        @keyframes screenFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =====================================================================
+           TOP LIGHT GARLAND & SUBTLE FALLING SNOW
+           ===================================================================== */
+        .top-garland {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            height: 24px;
-            pointer-events: none;
+            height: 28px;
             z-index: 30;
+            pointer-events: none;
             display: flex;
             justify-content: space-around;
             align-items: flex-start;
-            padding: 0 12px;
+            padding: 0 10px;
         }
 
-        .garland-wire::before {
+        .top-garland::before {
             content: "";
             position: absolute;
             top: 3px;
             left: 0;
             right: 0;
             height: 2px;
-            background: rgba(15, 23, 42, 0.16);
+            background: rgba(255, 250, 235, 0.35);
         }
 
-        .bulb {
+        .garland-bulb {
             width: 9px;
             height: 13px;
             border-radius: 9999px;
-            margin-top: 3px;
-            position: relative;
-            animation: bulbPulse 2.6s ease-in-out infinite;
+            margin-top: 2px;
+            animation: bulbGlow 2.8s ease-in-out infinite;
         }
 
-        .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45); animation-delay: 0s; }
-        .bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.45); animation-delay: 0.5s; }
-        .bulb:nth-child(4n+3) { background: #facc15; box-shadow: 0 2px 8px rgba(250, 204, 21, 0.45); animation-delay: 1s; }
-        .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 8px rgba(56, 189, 248, 0.45); animation-delay: 1.5s; }
-
-        @keyframes bulbPulse {
-            0%, 100% { opacity: 0.72; transform: scale(0.96); }
-            50% { opacity: 1; transform: scale(1.06); }
+        .garland-bulb:nth-child(4n+1) {
+            background: #f87171;
+            box-shadow: 0 0 10px rgba(248, 113, 113, 0.75);
+            animation-delay: 0s;
         }
 
-        /* Flocons légers en arrière-plan */
-        .snow-layer {
+        .garland-bulb:nth-child(4n+2) {
+            background: #4ade80;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.75);
+            animation-delay: 0.6s;
+        }
+
+        .garland-bulb:nth-child(4n+3) {
+            background: #fde047;
+            box-shadow: 0 0 10px rgba(253, 224, 71, 0.8);
+            animation-delay: 1.2s;
+        }
+
+        .garland-bulb:nth-child(4n+4) {
+            background: #7dd3fc;
+            box-shadow: 0 0 10px rgba(125, 211, 252, 0.75);
+            animation-delay: 1.8s;
+        }
+
+        @keyframes bulbGlow {
+            0%, 100% {
+                opacity: 0.65;
+                transform: scale(0.95);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.08);
+            }
+        }
+
+        .snow-backdrop {
             position: fixed;
             inset: 0;
-            pointer-events: none;
             z-index: 5;
+            pointer-events: none;
             overflow: hidden;
         }
 
-        .snowflake {
+        .snow-flake {
             position: absolute;
-            top: -16px;
-            color: rgba(255, 255, 255, 0.85);
-            text-shadow: 0 1px 3px rgba(148, 163, 184, 0.35);
-            animation: snowFall linear infinite;
-            user-select: none;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.72);
+            text-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            animation: snowDrift linear infinite;
         }
 
-        @keyframes snowFall {
+        @keyframes snowDrift {
             0% {
-                transform: translate3d(0, -16px, 0) rotate(0deg);
+                transform: translate3d(0, -20px, 0) rotate(0deg);
                 opacity: 0;
             }
-            12% {
-                opacity: 0.85;
+            15% {
+                opacity: 0.8;
             }
-            88% {
-                opacity: 0.85;
+            85% {
+                opacity: 0.8;
             }
             100% {
-                transform: translate3d(24px, 104vh, 0) rotate(220deg);
+                transform: translate3d(28px, 105vh, 0) rotate(240deg);
                 opacity: 0;
             }
         }
 
-        @keyframes shake {
+        @keyframes wrongShake {
             0%, 100% { transform: translateX(0); }
             20% { transform: translateX(-8px); }
             40% { transform: translateX(8px); }
-            60% { transform: translateX(-6px); }
-            80% { transform: translateX(6px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
         }
 
-        .animate-shake {
-            animation: shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        .shake-error {
+            animation: wrongShake 0.36s ease-in-out;
         }
 
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-
-        .animate-float {
-            animation: floatSlow 3s ease-in-out infinite;
-        }
-
-        .tactile-btn {
+        .kiosk-btn {
             transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
         }
 
-        .tactile-btn:hover {
+        .kiosk-btn:hover {
             transform: translateY(-2px);
         }
 
-        .tactile-btn:active {
+        .kiosk-btn:active {
             transform: translateY(1px) scale(0.99);
         }
 
-        #confetti-canvas {
+        #celebration-canvas {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
             z-index: 45;
+            pointer-events: none;
+            display: none;
+        }
+
+        #celebration-canvas.active {
+            display: block;
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .bulb,
-            .snowflake,
-            .animate-shake,
-            .animate-float {
+            .garland-bulb,
+            .snow-flake,
+            .shake-error,
+            .screen.active,
+            .modal.active {
                 animation: none !important;
             }
-            .snow-layer {
+            .snow-backdrop {
                 display: none;
             }
         }
     </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
-    <!-- Guirlande lumineuse discrète -->
-    <div class="garland-wire" aria-hidden="true">
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+<body>
+    <!-- Guirlande lumineuse discrète en haut -->
+    <div class="top-garland" aria-hidden="true">
+        <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+        <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+        <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
     </div>
 
-    <!-- Neige légère en arrière-plan -->
-    <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+    <!-- Neige légère d'arrière-plan -->
+    <div id="snow-backdrop" class="snow-backdrop" aria-hidden="true"></div>
 
-    <!-- Canvas festif pour les confettis de validation -->
-    <canvas id="confetti-canvas" class="hidden"></canvas>
+    <!-- Confettis festifs de validation -->
+    <canvas id="celebration-canvas" aria-hidden="true"></canvas>
 
-    <!-- Barre supérieure -->
-    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-2 flex flex-wrap items-center justify-between gap-3 relative z-20">
+    <!-- En-tête de la borne -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-3 relative z-20 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 via-red-500 to-amber-500 text-white flex items-center justify-center shadow-md font-display text-xl font-bold select-none">
-                🎄
+            <!-- Motif SVG : sapin de Noël & étoile -->
+            <div class="w-12 h-12 rounded-2xl bg-[#fffdf9] border-2 border-amber-300/90 shadow-md flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 48 48" class="w-9 h-9" aria-hidden="true">
+                    <polygon points="24,4 26.8,10 33.2,10.8 28.4,15.2 29.6,21.5 24,18.3 18.4,21.5 19.6,15.2 14.8,10.8 21.2,10" fill="#facc15" stroke="#854d0e" stroke-width="1.4"/>
+                    <polygon points="24,15 11,30 37,30" fill="#15803d" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                    <polygon points="24,23 9,39 39,39" fill="#166534" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                    <rect x="20.5" y="39" width="7" height="5" rx="1" fill="#78350f" stroke="#0f172a" stroke-width="1.8"/>
+                    <circle cx="24" cy="27" r="2.2" fill="#ef4444"/>
+                    <circle cx="18" cy="34" r="2.2" fill="#fde047"/>
+                    <circle cx="30" cy="34" r="2.2" fill="#38bdf8"/>
+                </svg>
             </div>
             <div>
-                <h1 class="font-display text-lg sm:text-2xl font-bold tracking-tight text-slate-900 leading-tight">
-                    Borne des Énigmes de Noël
+                <h1 class="font-display text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight leading-tight">
+                    Borne d'Énigmes de Noël
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600 font-medium">
-                    20 équipes • 5 classes • 4 lutins • 6 salles
+                <p class="text-xs sm:text-sm text-emerald-100/90 font-medium">
+                    Sauver la Fabrique de Jouets • 5 classes • 20 groupes • 6 postes
                 </p>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div id="slot-indicator-pill" class="px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span id="slot-indicator-text">Mode Créneau : Automatique</span>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div id="slot-status-badge" class="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-200 text-xs font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="slot-status-text">Rotation : Automatique</span>
             </div>
 
             <button
                 type="button"
                 onclick="openLetterModal()"
-                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold shadow-xs tactile-btn flex items-center gap-1.5"
+                class="kiosk-btn px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-rose-900 border border-amber-300 text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-1.5"
             >
-                <span>🎅</span>
+                <!-- Motif SVG : lettre / cadeau -->
+                <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                    <path d="M3 6 L12 13 L21 6" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+                </svg>
                 <span>Lettre du Père Noël</span>
             </button>
 
             <button
                 type="button"
-                id="sound-toggle-btn"
-                onclick="toggleSound()"
-                class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold shadow-xs tactile-btn"
-                title="Activer ou couper les effets sonores"
-            >
-                🔊 Son actif
-            </button>
-
-            <button
-                type="button"
                 onclick="openTeacherModal()"
-                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm tactile-btn flex items-center gap-1.5"
+                class="kiosk-btn px-3.5 py-2 rounded-xl bg-[#fffdf9] hover:bg-amber-50 text-slate-900 border border-amber-200 text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-1.5"
             >
-                <span>⚙️</span>
+                <!-- Motif SVG : étoile / engrenage -->
+                <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-emerald-800" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
                 <span>Mode Enseignant</span>
             </button>
         </div>
     </header>
 
-    <!-- Conteneur principal de la borne -->
-    <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 relative z-10">
+    <!-- Zone principale -->
+    <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-10 pt-2 relative z-10">
 
-        <!-- ÉTAPE 1 : Choix de l'énigme (Accueil) -->
-        <section id="step-1-home" class="bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white p-5 sm:p-8 space-y-6">
-            <!-- Encart pitch du Père Noël -->
-            <div class="rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50 border border-amber-200/90 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
-                    <div class="w-16 h-16 rounded-2xl bg-white border border-amber-200 p-1.5 shadow-2xs shrink-0 animate-float">
-                        <!-- Illustration SVG du Père Noël -->
-                        <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <circle cx="32" cy="34" r="24" fill="#fef3c7"/>
-                            <path d="M16 22 L32 7 L48 22 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
-                            <circle cx="32" cy="7" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
-                            <rect x="15" y="21" width="34" height="5.5" rx="2.75" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                            <circle cx="32" cy="32" r="10.5" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
-                            <circle cx="28.5" cy="30" r="1.6" fill="#0f172a"/>
-                            <circle cx="35.5" cy="30" r="1.6" fill="#0f172a"/>
-                            <circle cx="32" cy="33" r="2.2" fill="#f87171"/>
-                            <path d="M20 35 C19 46 25 53 32 53 C39 53 45 46 44 35 C40 38 36 37 32 37 C28 37 24 38 20 35 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
-                            <path d="M28.5 42 Q32 45 35.5 42" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+        <!-- ===================================================================
+             ÉCRAN 1 : ACCUEIL & PITCH DE NOËL
+             =================================================================== -->
+        <section id="screen-home" class="screen active bg-[#fffdf9] rounded-3xl shadow-2xl border-2 border-amber-200/80 p-5 sm:p-8 space-y-6">
+            <!-- Carte histoire / pitch du Père Noël -->
+            <div class="rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50 border border-amber-200 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                    <!-- Illustration SVG : Renne & Bonhomme de neige -->
+                    <div class="w-20 h-20 rounded-2xl bg-white border border-amber-200 p-1.5 shadow-xs shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 72 72" class="w-full h-full" aria-hidden="true">
+                            <!-- Bois de renne -->
+                            <path d="M22 20 L16 11 M20 16 L13 17 M50 20 L56 11 M52 16 L59 17" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Tête de renne -->
+                            <ellipse cx="36" cy="36" rx="15" ry="13" fill="#b45309" stroke="#1e293b" stroke-width="2.4"/>
+                            <ellipse cx="36" cy="42" rx="9" ry="6.5" fill="#fde68a"/>
+                            <circle cx="31" cy="32" r="2" fill="#0f172a"/>
+                            <circle cx="41" cy="32" r="2" fill="#0f172a"/>
+                            <!-- Nez rouge -->
+                            <circle cx="36" cy="39" r="3.6" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
+                            <!-- Écharpe verte et rouge -->
+                            <path d="M22 48 Q36 55 50 48 L48 55 Q36 61 24 55 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2"/>
+                            <!-- Petit flocon -->
+                            <circle cx="12" cy="54" r="2.2" fill="#7dd3fc"/>
+                            <circle cx="60" cy="28" r="2.2" fill="#fde047"/>
                         </svg>
                     </div>
                     <div>
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">
-                            Alerte à la fabrique de jouets !
+                        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-700">
+                            <span>Au secours ! L'heure est grave !</span>
                         </div>
-                        <p class="text-sm text-slate-700 font-medium mt-0.5 leading-snug">
-                            Une panne cette nuit retarde Noël ! Aidez les lutins à trier les cadeaux, faire les emballages, retrouver le mot de passe de la fabrique, ramener les rennes et redémarrer la machine à jouets.
+                        <p class="text-sm sm:text-base text-slate-700 font-medium mt-1 leading-snug">
+                            Une panne cette nuit a mis la fabrique de jouets en retard ! Aidez les lutins à trier les cadeaux, faire les emballages, trouver le mot de passe, ramener les rennes et redémarrer la machine à jouets.
                         </p>
                     </div>
                 </div>
+
                 <button
                     type="button"
                     onclick="openLetterModal()"
-                    class="px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-extrabold shadow-2xs tactile-btn shrink-0"
+                    class="kiosk-btn px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-sm sm:text-base shadow-md shrink-0 flex items-center gap-2"
                 >
-                    Lire la lettre ✉️
+                    <!-- Motif SVG : cadeau -->
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-hidden="true">
+                        <rect x="3" y="10" width="18" height="11" rx="2" fill="#fde047" stroke="#78350f" stroke-width="1.6"/>
+                        <rect x="2" y="7" width="20" height="4" rx="1.5" fill="#fef08a" stroke="#78350f" stroke-width="1.6"/>
+                        <line x1="12" y1="7" x2="12" y2="21" stroke="#dc2626" stroke-width="2.2"/>
+                        <path d="M12 7 C9 3 6 4 7 7 C8 8 11 7 12 7 Z" fill="#ef4444"/>
+                        <path d="M12 7 C15 3 18 4 17 7 C16 8 13 7 12 7 Z" fill="#ef4444"/>
+                    </svg>
+                    <span>Lire la lettre</span>
                 </button>
             </div>
 
+            <!-- Titre de sélection d'énigme -->
             <div class="text-center max-w-2xl mx-auto">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold uppercase tracking-wider mb-2">
-                    Étape 1 • Choisis ton énigme
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold uppercase tracking-wider mb-2">
+                    Étape 1 • Choisissez votre énigme
                 </span>
                 <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
                     Quelle énigme venez-vous de résoudre ?
                 </h2>
-                <p class="text-slate-600 text-sm sm:text-base mt-2">
-                    Touchez le numéro de l'énigme pour indiquer votre classe, votre lutin et valider votre réponse.
+                <p class="text-slate-600 text-sm sm:text-base mt-1.5">
+                    Touchez un bouton d'énigme pour choisir votre classe, votre lutin et vérifier votre réponse.
                 </p>
             </div>
 
+            <!-- Grille des 4 boutons d'énigmes avec ornements SVG de Noël -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Bouton Énigme 1 : Guirlande & Étoile -->
                 <button
                     type="button"
-                    onclick="selectEnigme(1)"
-                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-sky-300"
+                    onclick="startRiddleFlow(1)"
+                    class="kiosk-btn group relative overflow-hidden rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-lg hover:shadow-xl border-b-4 border-emerald-950"
                 >
-                    <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider">
+                            Énigme 1
+                        </span>
+                        <!-- SVG Guirlande / Étoile -->
+                        <svg viewBox="0 0 64 24" class="w-16 h-6 shrink-0" aria-hidden="true">
+                            <path d="M2 5 Q16 18 32 6 Q48 18 62 5" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 2"/>
+                            <circle cx="14" cy="11" r="3.5" fill="#f87171"/>
+                            <circle cx="32" cy="9" r="3.5" fill="#fde047"/>
+                            <circle cx="50" cy="11" r="3.5" fill="#7dd3fc"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-end justify-between gap-3">
                         <div>
-                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
-                                Station 1
-                            </span>
-                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 1</div>
-                            <p class="text-sky-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la salle suivante</p>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme n° 1</div>
+                            <p class="text-emerald-100 text-sm mt-1 font-medium">Valider la réponse et voir la salle suivante</p>
                         </div>
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                        <span class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center font-display text-2xl font-bold group-hover:scale-110 transition-transform">
                             1
-                        </div>
+                        </span>
                     </div>
                 </button>
 
+                <!-- Bouton Énigme 2 : Cadeau & Sucre d'orge -->
                 <button
                     type="button"
-                    onclick="selectEnigme(2)"
-                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                    onclick="startRiddleFlow(2)"
+                    class="kiosk-btn group relative overflow-hidden rounded-3xl p-6 text-left bg-gradient-to-br from-rose-600 to-red-800 text-white shadow-lg hover:shadow-xl border-b-4 border-red-950"
                 >
-                    <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider">
+                            Énigme 2
+                        </span>
+                        <!-- SVG Cadeau -->
+                        <svg viewBox="0 0 32 24" class="w-8 h-6 shrink-0" aria-hidden="true">
+                            <rect x="6" y="8" width="20" height="14" rx="2" fill="#fde047" stroke="#7f1d1d" stroke-width="1.6"/>
+                            <rect x="5" y="5" width="22" height="4" rx="1.5" fill="#fef08a" stroke="#7f1d1d" stroke-width="1.6"/>
+                            <line x1="16" y1="5" x2="16" y2="22" stroke="#dc2626" stroke-width="2.2"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-end justify-between gap-3">
                         <div>
-                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
-                                Station 2
-                            </span>
-                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 2</div>
-                            <p class="text-emerald-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la salle suivante</p>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme n° 2</div>
+                            <p class="text-rose-100 text-sm mt-1 font-medium">Valider la réponse et voir la salle suivante</p>
                         </div>
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                        <span class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center font-display text-2xl font-bold group-hover:scale-110 transition-transform">
                             2
-                        </div>
+                        </span>
                     </div>
                 </button>
 
+                <!-- Bouton Énigme 3 : Sapin de Noël -->
                 <button
                     type="button"
-                    onclick="selectEnigme(3)"
-                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-amber-300"
+                    onclick="startRiddleFlow(3)"
+                    class="kiosk-btn group relative overflow-hidden rounded-3xl p-6 text-left bg-gradient-to-br from-amber-500 to-orange-700 text-white shadow-lg hover:shadow-xl border-b-4 border-orange-950"
                 >
-                    <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider">
+                            Énigme 3
+                        </span>
+                        <!-- SVG Sapin -->
+                        <svg viewBox="0 0 32 24" class="w-8 h-6 shrink-0" aria-hidden="true">
+                            <polygon points="16,2 7,13 25,13" fill="#4ade80" stroke="#14532d" stroke-width="1.5"/>
+                            <polygon points="16,8 5,20 27,20" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+                            <rect x="14" y="20" width="4" height="3" fill="#92400e"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-end justify-between gap-3">
                         <div>
-                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
-                                Station 3
-                            </span>
-                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 3</div>
-                            <p class="text-amber-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la salle suivante</p>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme n° 3</div>
+                            <p class="text-amber-100 text-sm mt-1 font-medium">Valider la réponse et voir la salle suivante</p>
                         </div>
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                        <span class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center font-display text-2xl font-bold group-hover:scale-110 transition-transform">
                             3
-                        </div>
+                        </span>
                     </div>
                 </button>
 
+                <!-- Bouton Énigme 4 : Renne & Bonhomme de neige -->
                 <button
                     type="button"
-                    onclick="selectEnigme(4)"
-                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-rose-500 to-red-700 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-rose-300"
+                    onclick="startRiddleFlow(4)"
+                    class="kiosk-btn group relative overflow-hidden rounded-3xl p-6 text-left bg-gradient-to-br from-sky-600 to-indigo-800 text-white shadow-lg hover:shadow-xl border-b-4 border-indigo-950"
                 >
-                    <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider">
+                            Énigme 4
+                        </span>
+                        <!-- SVG Bonhomme de neige / Flocon -->
+                        <svg viewBox="0 0 32 24" class="w-8 h-6 shrink-0" aria-hidden="true">
+                            <circle cx="16" cy="7" r="4.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+                            <circle cx="16" cy="16.5" r="6.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+                            <line x1="12" y1="11" x2="20" y2="11" stroke="#dc2626" stroke-width="2"/>
+                            <circle cx="16" cy="15" r="1.2" fill="#1e293b"/>
+                            <circle cx="16" cy="18.5" r="1.2" fill="#1e293b"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-end justify-between gap-3">
                         <div>
-                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
-                                Station 4
-                            </span>
-                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 4</div>
-                            <p class="text-rose-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la suite du parcours</p>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme n° 4</div>
+                            <p class="text-sky-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la suite</p>
                         </div>
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                        <span class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center font-display text-2xl font-bold group-hover:scale-110 transition-transform">
                             4
-                        </div>
+                        </span>
                     </div>
                 </button>
             </div>
         </section>
 
-        <!-- ÉTAPE 2 : Sélection de la classe puis du lutin (groupe) -->
-        <section id="step-2-team" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white p-5 sm:p-8">
+        <!-- ===================================================================
+             ÉCRAN 2 : SÉLECTION EN DEUX ÉTAPES (CLASSE PUIS LUTIN)
+             =================================================================== -->
+        <section id="screen-team" class="screen bg-[#fffdf9] rounded-3xl shadow-2xl border-2 border-amber-200/80 p-5 sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <button
                     type="button"
-                    onclick="goToStep1()"
-                    class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold tactile-btn"
+                    onclick="goHome()"
+                    class="kiosk-btn px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold flex items-center gap-1.5"
                 >
-                    ← Changer d'énigme
+                    <span>← Accueil / Énigmes</span>
                 </button>
 
-                <span id="step2-enigme-badge" class="px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 font-display font-bold text-sm sm:text-base">
+                <span id="team-riddle-badge" class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-display font-bold text-sm sm:text-base border border-emerald-200">
                     Énigme sélectionnée : 1
                 </span>
             </div>
 
             <!-- Sous-étape 2A : Choix de la classe -->
-            <div id="substep-class-select">
+            <div id="substep-class">
                 <div class="text-center max-w-xl mx-auto mb-6">
-                    <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+                    <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-extrabold uppercase tracking-wider mb-2">
                         Étape 2A • Quelle est votre classe ?
                     </span>
                     <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                        Choisissez la classe de votre maîtresse
+                        Touchez la classe de votre groupe
                     </h2>
                 </div>
 
-                <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Généré dynamiquement par JS -->
+                <div id="classes-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Généré par JS -->
                 </div>
             </div>
 
             <!-- Sous-étape 2B : Choix du lutin (groupe 1 à 4) -->
-            <div id="substep-group-select" class="hidden">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div id="substep-elf" class="hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
                     <button
                         type="button"
-                        onclick="backToClassSelect()"
-                        class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold tactile-btn"
+                        onclick="backToClassChoice()"
+                        class="kiosk-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold"
                     >
-                        ← Autre classe
+                        ← Changer de classe
                     </button>
-                    <div id="selected-class-pill" class="px-4 py-1.5 rounded-full font-bold text-sm border">
-                        Classe choisie
+                    <div id="chosen-class-banner" class="px-4 py-1.5 rounded-full font-bold text-sm border">
+                        Classe sélectionnée
                     </div>
                 </div>
 
@@ -410,201 +558,220 @@
                         Étape 2B • Quel est votre lutin ?
                     </span>
                     <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                        Touchez le lutin de votre groupe
+                        Choisissez le lutin de votre équipe
                     </h2>
                 </div>
 
-                <div id="groups-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                    <!-- Généré dynamiquement par JS -->
+                <div id="elves-list" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Généré par JS -->
                 </div>
             </div>
         </section>
 
-        <!-- ÉTAPE 3 : Saisie et validation de la réponse -->
-        <section id="step-3-answer" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white p-5 sm:p-8 max-w-2xl mx-auto">
+        <!-- ===================================================================
+             ÉCRAN 3 : SAISIE & VALIDATION DE L'ÉNIGME
+             =================================================================== -->
+        <section id="screen-riddle" class="screen bg-[#fffdf9] rounded-3xl shadow-2xl border-2 border-amber-200/80 p-5 sm:p-8 max-w-2xl mx-auto">
             <div class="flex items-center justify-between gap-3 mb-6">
                 <button
                     type="button"
-                    onclick="backToGroupSelect()"
-                    class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold tactile-btn"
+                    onclick="backToElfChoice()"
+                    class="kiosk-btn px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold"
                 >
                     ← Changer d'équipe
                 </button>
-                <span id="step3-enigme-pill" class="px-4 py-1.5 rounded-full bg-indigo-600 text-white font-display font-bold text-sm">
+                <span id="riddle-pill-badge" class="px-4 py-1.5 rounded-full bg-rose-600 text-white font-display font-bold text-sm">
                     Énigme 1
                 </span>
             </div>
 
-            <!-- Rappel visuel de l'équipe sélectionnée -->
-            <div id="step3-team-banner" class="rounded-2xl p-4 border mb-6 flex items-center justify-between gap-4 bg-slate-50 border-slate-200">
+            <!-- Carte d'identité de l'équipe -->
+            <div id="riddle-team-card" class="rounded-2xl p-4 border mb-6 flex items-center justify-between gap-4 bg-slate-50 border-slate-200">
                 <div class="flex items-center gap-3.5">
-                    <div id="step3-lutin-box" class="w-16 h-16 rounded-2xl bg-white p-1.5 border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+                    <div id="riddle-elf-svg" class="w-16 h-16 rounded-2xl bg-white p-1.5 border border-slate-200 shadow-2xs shrink-0">
                         <!-- SVG lutin -->
                     </div>
                     <div>
-                        <div id="step3-class-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold mb-1">
+                        <span id="riddle-class-tag" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold border mb-1">
                             Classe
-                        </div>
-                        <div id="step3-group-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        </span>
+                        <div id="riddle-elf-name" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
                             Lutin
+                        </div>
+                        <div id="riddle-station-hint" class="text-xs text-slate-600 font-semibold mt-0.5">
+                            Poste actuel
                         </div>
                     </div>
                 </div>
                 <div class="text-right hidden sm:block">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Équipe</span>
-                    <div id="step3-code-label" class="font-display text-lg font-bold text-slate-700">C1G1</div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Groupe</span>
+                    <div id="riddle-group-code" class="font-display text-lg font-bold text-slate-700">C1G1</div>
                 </div>
             </div>
 
-            <!-- Formulaire de réponse -->
-            <form id="answer-form" onsubmit="submitAnswer(event)" class="space-y-5">
+            <form onsubmit="validateRiddleAnswer(event)" class="space-y-5">
                 <div>
-                    <label for="answer-input" class="block font-display text-xl sm:text-2xl font-bold text-slate-900 mb-2 text-center">
-                        Quelle est votre réponse à l'énigme <span id="step3-enigme-num" class="text-indigo-600">1</span> ?
+                    <label for="riddle-answer-input" class="block font-display text-xl sm:text-2xl font-bold text-slate-900 mb-2 text-center">
+                        Votre réponse à l'énigme <span id="riddle-number-label" class="text-rose-600">1</span> :
                     </label>
                     <input
-                        id="answer-input"
+                        id="riddle-answer-input"
                         type="text"
                         autocomplete="off"
                         autocapitalize="off"
                         spellcheck="false"
                         placeholder="Écrivez votre réponse ici..."
-                        class="w-full px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 outline-none text-center font-display text-2xl sm:text-3xl font-bold text-slate-900 bg-white transition"
+                        class="w-full px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 outline-none text-center font-display text-2xl sm:text-3xl font-bold text-slate-900 bg-white transition"
                     >
                 </div>
 
-                <!-- Message d'erreur en cas de mauvaise réponse -->
-                <div id="error-box" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-200 px-4 py-3.5 text-center">
+                <!-- Feedback en cas de mauvaise réponse -->
+                <div id="riddle-error-box" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-200 p-4 text-center">
                     <p class="font-display font-bold text-rose-800 text-lg">
-                        Pas tout à fait ! Essayez encore.
+                        Ce n'est pas encore la bonne réponse !
                     </p>
                     <p class="text-rose-700 text-sm mt-0.5">
-                        Vérifiez votre réponse avec votre groupe puis validez à nouveau.
+                        Discutez ensemble dans votre groupe puis essayez une autre proposition.
                     </p>
                 </div>
 
                 <button
                     type="submit"
-                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display text-xl sm:text-2xl font-bold shadow-lg tactile-btn"
+                    class="kiosk-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-display text-xl sm:text-2xl font-bold shadow-lg border-b-4 border-emerald-950 flex items-center justify-center gap-2.5"
                 >
-                    ✓ Valider ma réponse
+                    <!-- SVG Étoile / Validation -->
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0" fill="#fde047" stroke="#ffffff" stroke-width="1.2" aria-hidden="true">
+                        <polygon points="12,2 14.9,8.5 22,9.2 16.6,13.9 18.2,21 12,17.3 5.8,21 7.4,13.9 2,9.2 9.1,8.5"/>
+                    </svg>
+                    <span>Valider la réponse</span>
                 </button>
             </form>
         </section>
 
-        <!-- ÉTAPE 4 : Destination suivante ou Retour au point de départ -->
-        <section id="step-4-result" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-2xl border-2 border-emerald-200 p-5 sm:p-8 max-w-3xl mx-auto">
-            <!-- En-tête de validation -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <!-- ===================================================================
+             ÉCRAN 4 : VALIDATION — PROCHAINE SALLE OU RETOUR AU POINT DE DÉPART
+             =================================================================== -->
+        <section id="screen-result" class="screen bg-[#fffdf9] rounded-3xl shadow-2xl border-2 border-emerald-300 p-5 sm:p-8 max-w-3xl mx-auto">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-200">
                 <div class="flex items-center gap-4">
-                    <div id="step4-lutin-avatar" class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 p-1.5 flex items-center justify-center animate-float shrink-0">
+                    <div id="result-elf-avatar" class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 p-1.5 flex items-center justify-center shrink-0">
                         <!-- SVG lutin -->
                     </div>
                     <div class="text-center sm:text-left">
-                        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">
-                            Bravo ! Réponse validée
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold uppercase tracking-wider">
+                            Réponse validée !
                         </span>
-                        <h2 id="step4-title" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">
-                            En route vers la suite !
+                        <h2 id="result-heading" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">
+                            Prochaine étape du parcours
                         </h2>
-                        <p id="step4-subtitle" class="text-sm text-slate-600 font-medium"></p>
+                        <p id="result-team-meta" class="text-sm text-slate-600 font-semibold"></p>
                     </div>
                 </div>
 
-                <div class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-center shrink-0">
-                    <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Retour accueil</div>
-                    <div id="countdown-display" class="font-display text-2xl font-bold text-amber-300">12s</div>
+                <div class="px-4 py-2 rounded-2xl bg-[#143628] text-white text-center shrink-0">
+                    <div class="text-[11px] uppercase tracking-wider text-emerald-200 font-bold">Retour accueil</div>
+                    <div id="result-countdown" class="font-display text-2xl font-bold text-amber-300">12s</div>
                 </div>
             </div>
 
-            <!-- Cas A : Orientation vers la salle suivante (Créneaux 1 à 3) -->
-            <div id="step4-next-container" class="py-6 space-y-6">
-                <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-6 sm:p-7 text-center shadow-lg">
-                    <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-indigo-200 mb-1">
-                        Votre prochaine destination
+            <!-- Orientation vers la prochaine salle (Créneaux 1 à 3) -->
+            <div id="result-next-panel" class="py-6 space-y-5">
+                <div class="rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-900 text-white p-6 text-center shadow-lg">
+                    <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-200 mb-1">
+                        Rendez-vous à la prochaine station
                     </p>
-                    <div id="next-room-name" class="font-display text-3xl sm:text-4xl font-bold">
+                    <div id="result-next-station" class="font-display text-3xl sm:text-4xl font-bold">
                         Salle 2 — Mme Edot
                     </div>
                     <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 text-sm sm:text-base font-bold">
-                        <span>🧩</span>
-                        <span id="next-enigme-label">Énigme à résoudre : Énigme 2</span>
+                        <span>🎄</span>
+                        <span id="result-next-riddle">Énigme à résoudre : Énigme 2</span>
                     </div>
                 </div>
 
-                <!-- Équipes attendues dans cette salle sur le créneau suivant -->
-                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
                     <h3 class="font-display text-base sm:text-lg font-bold text-slate-800 mb-3 text-center">
-                        Équipes attendues dans cette salle au prochain tour :
+                        Équipes attendues à ce poste au créneau suivant :
                     </h3>
-                    <div id="next-room-teams" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <!-- Généré dynamiquement par JS -->
+                    <div id="result-co-teams" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Généré par JS -->
                     </div>
                 </div>
             </div>
 
-            <!-- Cas B : Retour au point de départ à la dernière énigme -->
-            <div id="step4-finish-container" class="hidden py-6 text-center space-y-5">
+            <!-- Retour au point de départ à la 4e énigme / dernier créneau -->
+            <div id="result-return-panel" class="hidden py-6 text-center space-y-5">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
-                    <span>🏆</span>
-                    <span>4 / 4 Énigmes terminées !</span>
+                    <span>★</span>
+                    <span>4e énigme validée • Mission accomplie !</span>
                 </div>
 
                 <h3 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
-                    Félicitations ! Vous avez terminé toutes vos énigmes !
+                    Bravo ! Retournez à votre point de départ !
                 </h3>
 
-                <div class="rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white p-6 shadow-lg max-w-2xl mx-auto">
+                <div class="rounded-3xl bg-gradient-to-br from-rose-600 via-red-600 to-amber-600 text-white p-6 shadow-lg max-w-2xl mx-auto">
                     <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-100 mb-1">
-                        Retour à votre point de départ
+                        Votre point de départ
                     </p>
-                    <div id="finish-origin-class" class="font-display text-2xl sm:text-3xl font-bold">
+                    <div id="return-origin-class" class="font-display text-2xl sm:text-3xl font-bold">
                         Mme Déjardin
                     </div>
-                    <p id="finish-origin-room" class="text-sm sm:text-base text-white/95 font-semibold mt-1.5">
-                        Rejoignez votre maîtresse et votre station de départ.
+                    <p id="return-origin-station" class="text-sm sm:text-base text-white/95 font-semibold mt-1.5">
+                        Station de départ : Salle 1 — Mme Déjardin
                     </p>
                 </div>
 
                 <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 max-w-2xl mx-auto text-left">
                     <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
-                        Récapitulatif de votre parcours
+                        Récapitulatif des énigmes validées par votre groupe
                     </p>
-                    <div id="finish-recap-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                        <!-- Généré dynamiquement par JS -->
+                    <div id="return-history-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                        <!-- Généré par JS -->
                     </div>
                 </div>
             </div>
 
-            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div class="pt-2 flex justify-center">
                 <button
                     type="button"
-                    onclick="returnHomeNow()"
-                    class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display text-lg font-bold shadow-md tactile-btn"
+                    onclick="goHome()"
+                    class="kiosk-btn w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-[#143628] hover:bg-emerald-900 text-white font-display text-lg font-bold shadow-md flex items-center justify-center gap-2"
                 >
-                    Terminer maintenant (Équipe suivante)
+                    <!-- SVG Sucre d'orge / Retour -->
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                        <path d="M15 19 L8 12 L15 5"/>
+                    </svg>
+                    <span>Retourner à l'écran d'accueil</span>
                 </button>
             </div>
         </section>
     </main>
 
-    <!-- MODALE LETTRE DU PÈRE NOËL -->
-    <div id="letter-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
-        <div class="bg-amber-50 rounded-3xl shadow-2xl max-w-2xl mx-auto my-6 border-2 border-amber-300 overflow-hidden">
-            <div class="bg-gradient-to-r from-rose-700 to-red-600 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
+    <!-- =====================================================================
+         MODALE 1 : LETTRE DU PÈRE NOËL
+         ===================================================================== -->
+    <div id="modal-letter" class="modal" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
+        <div class="bg-[#fffdf9] rounded-3xl shadow-2xl max-w-2xl w-full my-6 border-2 border-amber-300 overflow-hidden">
+            <div class="bg-gradient-to-r from-rose-700 to-red-700 text-white px-6 py-4 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <span class="text-2xl">🎅</span>
+                    <!-- SVG Bonnet de Noël -->
+                    <svg viewBox="0 0 36 36" class="w-9 h-9 shrink-0" aria-hidden="true">
+                        <path d="M8 23 L18 7 L29 23 Z" fill="#facc15" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+                        <circle cx="18" cy="7" r="3.5" fill="#ffffff"/>
+                        <rect x="7" y="22" width="22" height="5" rx="2.5" fill="#ffffff"/>
+                    </svg>
                     <div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold">
-                            Lettre du Père Noël
+                        <h2 id="letter-modal-title" class="font-display text-xl sm:text-2xl font-bold">
+                            Message urgent du Père Noël
                         </h2>
-                        <p class="text-xs text-rose-100">Message urgent de la fabrique de jouets</p>
+                        <p class="text-xs text-rose-100">La fabrique de jouets a besoin de vous</p>
                     </div>
                 </div>
                 <button
                     type="button"
                     onclick="closeLetterModal()"
-                    class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xl flex items-center justify-center transition"
+                    class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xl flex items-center justify-center"
                     aria-label="Fermer la lettre"
                 >
                     ×
@@ -626,200 +793,226 @@
                 <p class="text-right font-display font-bold text-lg text-rose-800 pt-2">Père Noël 🎄</p>
             </div>
 
-            <div class="bg-amber-100/70 px-6 py-4 border-t border-amber-200 flex justify-end">
+            <div class="bg-amber-50 px-6 py-4 border-t border-amber-200 flex justify-end">
                 <button
                     type="button"
                     onclick="closeLetterModal()"
-                    class="px-6 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm shadow-xs transition"
+                    class="kiosk-btn px-6 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm shadow-xs"
                 >
-                    C'est compris, en mission !
+                    Fermer la lettre
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- MODALE MODE ENSEIGNANT -->
-    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-4xl mx-auto my-4 border border-slate-200 overflow-hidden">
-            <!-- En-tête de la modale -->
-            <div class="bg-slate-900 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
+    <!-- =====================================================================
+         MODALE 2 : MODE ENSEIGNANT — CONFIGURATION & SUIVI
+         ===================================================================== -->
+    <div id="modal-teacher" class="modal" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+        <div class="bg-[#fffdf9] rounded-3xl shadow-2xl max-w-4xl w-full my-4 border border-slate-200 overflow-hidden">
+            <div class="bg-[#143628] text-white px-6 py-4 flex items-center justify-between gap-4">
                 <div>
-                    <h2 class="font-display text-xl sm:text-2xl font-bold">
+                    <h2 id="teacher-modal-title" class="font-display text-xl sm:text-2xl font-bold">
                         Mode Enseignant — Configuration &amp; Suivi
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-300">
-                        Réponses multiples, noms des classes et salles, créneau et avancement des 20 équipes
+                    <p class="text-xs sm:text-sm text-emerald-100/90">
+                        Réponses multiples, créneau de rotation, classes, postes fixes et avancement des 20 groupes
                     </p>
                 </div>
                 <button
                     type="button"
                     onclick="closeTeacherModal()"
-                    class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xl flex items-center justify-center transition"
-                    aria-label="Fermer"
+                    class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xl flex items-center justify-center"
+                    aria-label="Fermer le Mode Enseignant"
                 >
                     ×
                 </button>
             </div>
 
-            <div class="p-5 sm:p-7 space-y-7 max-h-[80vh] overflow-y-auto">
-                <!-- 1. Réponses multiples attendues aux 4 énigmes -->
+            <div class="p-5 sm:p-7 space-y-7 max-h-[78vh] overflow-y-auto">
+                <!-- 1. Réponses multiples par énigme -->
                 <div>
                     <h3 class="font-display text-lg font-bold text-slate-900 mb-1 pb-1.5 border-b border-slate-200">
-                        1. Réponses attendues aux 4 énigmes (plusieurs réponses acceptées)
+                        1. Réponses acceptées aux 4 énigmes (plusieurs réponses possibles)
                     </h3>
-                    <p class="text-xs text-slate-500 mb-3">
-                        Ajoutez autant de réponses valides que souhaité par énigme (touche Entrée, bouton Ajouter, ou séparation par virgule / point-virgule). Majuscules, accents et espaces superflus sont ignorés automatiquement.
+                    <p class="text-xs text-slate-600 mb-3">
+                        Ajoutez autant de réponses valides que souhaité par énigme (touche Entrée, bouton Ajouter, ou séparation par virgule / point-virgule). Casse, accents et espaces multiples sont ignorés.
                     </p>
-                    <div id="teacher-answers-manager" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Généré dynamiquement par JS -->
+                    <div id="teacher-answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Généré par JS -->
                     </div>
                 </div>
 
-                <!-- 2. Gestion du créneau de rotation -->
+                <!-- 2. Créneau de rotation -->
                 <div>
                     <h3 class="font-display text-lg font-bold text-slate-900 mb-1 pb-1.5 border-b border-slate-200">
                         2. Gestion du créneau de rotation
                     </h3>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-3">
                         <select
-                            id="cfg-slot-mode"
-                            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                            id="teacher-slot-mode"
+                            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 outline-none focus:border-emerald-600"
                         >
-                            <option value="auto">Automatique (selon l'avancement du groupe)</option>
+                            <option value="auto">Automatique (selon le créneau / avancement du groupe)</option>
                             <option value="1">Forcer Créneau 1</option>
                             <option value="2">Forcer Créneau 2</option>
                             <option value="3">Forcer Créneau 3</option>
-                            <option value="4">Forcer Créneau 4 (Retour point de départ)</option>
+                            <option value="4">Forcer Créneau 4 (Retour au point de départ)</option>
                         </select>
-                        <span class="text-xs text-slate-500">
-                            En mode automatique, la 4e énigme validée par un groupe le renvoie à son point de départ.
+                        <span class="text-xs text-slate-600">
+                            À la 4e énigme / dernier créneau, chaque groupe est renvoyé vers son point de départ.
                         </span>
                     </div>
                 </div>
 
-                <!-- 3. Noms des 5 classes et des 6 salles fixes -->
+                <!-- 3. Classes et 6 postes fixes -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div>
                         <h3 class="font-display text-lg font-bold text-slate-900 mb-3 pb-1.5 border-b border-slate-200">
-                            3a. Noms des 5 classes d'élèves
+                            3a. Noms des 5 classes
                         </h3>
                         <div class="space-y-2.5">
                             <div class="flex items-center gap-2.5">
                                 <span class="w-4 h-4 rounded-full bg-blue-600 shrink-0"></span>
-                                <input id="cfg-class-1" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <input id="teacher-class-1" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2.5">
                                 <span class="w-4 h-4 rounded-full bg-emerald-600 shrink-0"></span>
-                                <input id="cfg-class-2" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <input id="teacher-class-2" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2.5">
                                 <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0"></span>
-                                <input id="cfg-class-3" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <input id="teacher-class-3" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2.5">
                                 <span class="w-4 h-4 rounded-full bg-purple-600 shrink-0"></span>
-                                <input id="cfg-class-4" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <input id="teacher-class-4" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2.5">
                                 <span class="w-4 h-4 rounded-full bg-rose-600 shrink-0"></span>
-                                <input id="cfg-class-5" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <input id="teacher-class-5" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                         </div>
                     </div>
 
                     <div>
                         <h3 class="font-display text-lg font-bold text-slate-900 mb-3 pb-1.5 border-b border-slate-200">
-                            3b. Noms des 6 salles / postes fixes
+                            3b. Noms des 6 postes fixes / enseignantes
                         </h3>
                         <div class="space-y-2.5">
                             <div class="flex items-center gap-2">
-                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 1 :</span>
-                                <input id="cfg-room-1" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Poste 1 :</span>
+                                <input id="teacher-room-1" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 2 :</span>
-                                <input id="cfg-room-2" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Poste 2 :</span>
+                                <input id="teacher-room-2" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 3 :</span>
-                                <input id="cfg-room-3" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Poste 3 :</span>
+                                <input id="teacher-room-3" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 4 :</span>
-                                <input id="cfg-room-4" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Poste 4 :</span>
+                                <input id="teacher-room-4" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Appui 3/4 :</span>
-                                <input id="cfg-room-5" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Poste 5 :</span>
+                                <input id="teacher-room-5" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Appui 1/2 :</span>
-                                <input id="cfg-room-6" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Poste 6 :</span>
+                                <input id="teacher-room-6" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. Suivi en temps réel des 20 équipes -->
+                <!-- 4. Suivi des 20 groupes & réinitialisation -->
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-1.5 border-b border-slate-200">
                         <h3 class="font-display text-lg font-bold text-slate-900">
-                            4. Suivi des 20 équipes
+                            4. Suivi des 20 groupes (5 classes × 4 lutins)
                         </h3>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
-                                onclick="restoreDefaultConfig()"
-                                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                                onclick="resetDefaultSettings()"
+                                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
                             >
-                                Réinitialiser réglages par défaut
+                                Réglages par défaut
                             </button>
                             <button
                                 type="button"
-                                onclick="resetProgress()"
-                                class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition"
+                                onclick="requestResetProgress()"
+                                class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold"
                             >
-                                Effacer la progression des équipes
+                                Réinitialiser la progression
                             </button>
                         </div>
                     </div>
 
-                    <div id="dashboard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                        <!-- Généré dynamiquement par JS -->
+                    <!-- Barre de confirmation intégrée (sans alert/confirm) -->
+                    <div id="reset-confirm-bar" class="hidden mb-3 rounded-xl bg-rose-50 border border-rose-300 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-rose-900">
+                            Confirmer l'effacement de toute la progression des 20 groupes ?
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="confirmResetProgress()"
+                                class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold"
+                            >
+                                Oui, effacer
+                            </button>
+                            <button
+                                type="button"
+                                onclick="cancelResetProgress()"
+                                class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold"
+                            >
+                                Annuler
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="teacher-progress-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <!-- Généré par JS -->
                     </div>
                 </div>
             </div>
 
-            <!-- Pied de la modale -->
-            <div class="bg-slate-50 px-5 sm:px-7 py-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3">
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3">
                 <button
                     type="button"
                     onclick="closeTeacherModal()"
-                    class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition"
+                    class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold"
                 >
                     Annuler
                 </button>
                 <button
                     type="button"
-                    onclick="saveTeacherSettings()"
-                    class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition"
+                    onclick="saveTeacherModalSettings()"
+                    class="kiosk-btn px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm"
                 >
-                    Enregistrer la configuration
+                    Enregistrer les réglages
                 </button>
             </div>
         </div>
     </div>
 
     <script>
-        const STORAGE_KEY = "borne_enigmes_noel_config_v4";
-        const PROGRESS_KEY = "borne_enigmes_noel_progress_v4";
+        /* =====================================================================
+           1. CONFIGURATION PAR DÉFAUT & PERSISTANCE RÉSILIENTE (LOCALSTORAGE)
+           ===================================================================== */
+        const CONFIG_STORAGE_KEY = "borne_enigmes_noel_cfg_v1";
+        const PROGRESS_STORAGE_KEY = "borne_enigmes_noel_prog_v1";
 
-        const DEFAULT_CONFIG = {
+        const DEFAULT_APP_CONFIG = {
             answers: {
                 1: ["42", "quarante-deux", "quarante deux"],
                 2: ["lutin", "elfe"],
                 3: ["noel", "noël"],
-                4: ["sapin", "arbre de noel", "arbre de noël"]
+                4: ["sapin", "sapin de noel", "sapin de noël"]
             },
             classes: {
                 1: "Mme Déjardin",
@@ -839,196 +1032,160 @@
             slotMode: "auto"
         };
 
-        const CLASS_STYLES = {
+        const CLASS_THEMES = {
             1: {
-                badge: "bg-blue-100 text-blue-900 border-blue-300",
                 card: "bg-blue-50/90 border-blue-300 hover:border-blue-500",
+                badge: "bg-blue-100 text-blue-900 border-blue-300",
                 dot: "bg-blue-600",
-                accentText: "text-blue-800"
+                label: "text-blue-800"
             },
             2: {
-                badge: "bg-emerald-100 text-emerald-900 border-emerald-300",
                 card: "bg-emerald-50/90 border-emerald-300 hover:border-emerald-500",
+                badge: "bg-emerald-100 text-emerald-900 border-emerald-300",
                 dot: "bg-emerald-600",
-                accentText: "text-emerald-800"
+                label: "text-emerald-800"
             },
             3: {
-                badge: "bg-amber-100 text-amber-950 border-amber-300",
                 card: "bg-amber-50/90 border-amber-300 hover:border-amber-500",
+                badge: "bg-amber-100 text-amber-950 border-amber-300",
                 dot: "bg-amber-500",
-                accentText: "text-amber-900"
+                label: "text-amber-900"
             },
             4: {
-                badge: "bg-purple-100 text-purple-900 border-purple-300",
                 card: "bg-purple-50/90 border-purple-300 hover:border-purple-500",
+                badge: "bg-purple-100 text-purple-900 border-purple-300",
                 dot: "bg-purple-600",
-                accentText: "text-purple-800"
+                label: "text-purple-800"
             },
             5: {
-                badge: "bg-rose-100 text-rose-900 border-rose-300",
                 card: "bg-rose-50/90 border-rose-300 hover:border-rose-500",
+                badge: "bg-rose-100 text-rose-900 border-rose-300",
                 dot: "bg-rose-600",
-                accentText: "text-rose-800"
+                label: "text-rose-800"
             }
         };
 
-        // 4 lutins de Noël illustrés en SVG
-        const LUTINS = {
+        const ELF_GROUPS = {
             1: {
                 id: 1,
-                name: "Lutin Jaune",
-                shortName: "Jaune",
-                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <circle cx="32" cy="32" r="28" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
-                    <path d="M18 23 L32 8 L46 23 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
-                    <circle cx="32" cy="8" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <rect x="17" y="22" width="30" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fdba74" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fdba74" stroke="#0f172a" stroke-width="2.2"/>
-                    <circle cx="32" cy="33" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+                name: "Lutin Rouge",
+                shortName: "Rouge",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#fee2e2" stroke="#991b1b" stroke-width="2.6"/>
+                    <path d="M19 22 L32 7 L45 22 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="32" cy="7" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="18" y="21" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="32" cy="33" r="11.5" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
                     <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
                     <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
-                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.4"/>
-                    <path d="M26 44 L32 51 L38 44" fill="#dc2626" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M28 37 Q32 40.5 36 37" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>
                 </svg>`
             },
             2: {
                 id: 2,
                 name: "Lutin Vert",
                 shortName: "Vert",
-                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <circle cx="32" cy="32" r="28" fill="#84cc16" stroke="#0f172a" stroke-width="3"/>
-                    <path d="M19 23 L34 9 L45 23 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
-                    <circle cx="34" cy="9" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <rect x="18" y="22" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#d99b72" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#d99b72" stroke="#0f172a" stroke-width="2.2"/>
-                    <circle cx="32" cy="33" r="12" fill="#e0a985" stroke="#0f172a" stroke-width="2.4"/>
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#dcfce7" stroke="#166534" stroke-width="2.6"/>
+                    <path d="M19 22 L32 7 L45 22 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="32" cy="7" r="4.2" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="18" y="21" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="32" cy="33" r="11.5" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
                     <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
                     <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
-                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.4"/>
-                    <path d="M25 44 L32 50 L39 44" fill="#16a34a" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M28 37 Q32 40.5 36 37" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#15803d" stroke="#0f172a" stroke-width="2.2"/>
                 </svg>`
             },
             3: {
                 id: 3,
-                name: "Lutin Rouge",
-                shortName: "Rouge",
-                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <circle cx="32" cy="32" r="28" fill="#dc2626" stroke="#0f172a" stroke-width="3"/>
-                    <path d="M19 23 L32 8 L45 23 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
-                    <circle cx="32" cy="8" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <rect x="18" y="22" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
-                    <circle cx="32" cy="33" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+                name: "Lutin Doré",
+                shortName: "Doré",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#fef9c3" stroke="#a16207" stroke-width="2.6"/>
+                    <path d="M19 22 L32 7 L45 22 Z" fill="#eab308" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="32" cy="7" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="18" y="21" width="28" height="5" rx="2.5" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="32" cy="33" r="11.5" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
                     <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
                     <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
-                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#15803d" stroke="#0f172a" stroke-width="2.4"/>
-                    <path d="M26 44 L32 51 L38 44" fill="#ef4444" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M28 37 Q32 40.5 36 37" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#ca8a04" stroke="#0f172a" stroke-width="2.2"/>
                 </svg>`
             },
             4: {
                 id: 4,
-                name: "Lutin Blanc",
-                shortName: "Blanc",
-                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <circle cx="32" cy="32" r="28" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
-                    <path d="M19 23 L32 8 L45 23 Z" fill="#e11d48" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
-                    <circle cx="32" cy="8" r="4.5" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.2"/>
-                    <rect x="18" y="22" width="28" height="5" rx="2.5" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
-                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
-                    <circle cx="32" cy="33" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+                name: "Lutin Bleu",
+                shortName: "Bleu",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.6"/>
+                    <path d="M19 22 L32 7 L45 22 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="32" cy="7" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="18" y="21" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="32" cy="33" r="11.5" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
                     <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
                     <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
-                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.4"/>
-                    <rect x="29" y="44" width="6" height="10" fill="#e11d48" stroke="#0f172a" stroke-width="1.8"/>
-                    <circle cx="32" cy="49" r="2" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/>
+                    <path d="M28 37 Q32 40.5 36 37" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#0369a1" stroke="#0f172a" stroke-width="2.2"/>
                 </svg>`
             }
         };
 
-        // Matrice de rotation sur 4 créneaux (20 équipes réparties sur 6 postes/salles)
-        const ROTATION_SCHEDULE = {
+        // Plan de rotation sur 4 créneaux pour les 20 groupes ("C1G1" à "C5G4") et 6 postes fixes
+        const ROTATION_PLAN = {
             1: [
-                { prof: 1, enigme: 1, teams: ["C1G1", "C2G2", "C3G3", "C4G4"] },
-                { prof: 2, enigme: 2, teams: ["C1G2", "C2G3", "C3G4", "C4G1"] },
-                { prof: 3, enigme: 3, teams: ["C1G3", "C2G4", "C3G1"] },
-                { prof: 4, enigme: 4, teams: ["C1G4", "C2G1", "C3G2"] },
-                { prof: 5, enigme: 3, teams: ["C4G2", "C5G1"] },
-                { prof: 5, enigme: 4, teams: ["C5G3"] },
-                { prof: 6, enigme: 1, teams: ["C5G2"] },
-                { prof: 6, enigme: 2, teams: ["C4G3", "C5G4"] }
+                { room: 1, riddle: 1, groups: ["C1G1", "C2G2", "C3G3", "C4G4"] },
+                { room: 2, riddle: 2, groups: ["C1G2", "C2G3", "C3G4", "C4G1"] },
+                { room: 3, riddle: 3, groups: ["C1G3", "C2G4", "C3G1"] },
+                { room: 4, riddle: 4, groups: ["C1G4", "C2G1", "C3G2"] },
+                { room: 5, riddle: 3, groups: ["C4G2", "C5G1"] },
+                { room: 5, riddle: 4, groups: ["C5G3"] },
+                { room: 6, riddle: 1, groups: ["C5G2"] },
+                { room: 6, riddle: 2, groups: ["C4G3", "C5G4"] }
             ],
             2: [
-                { prof: 1, enigme: 1, teams: ["C5G1", "C1G2", "C2G3", "C3G4"] },
-                { prof: 2, enigme: 2, teams: ["C5G2", "C1G3", "C2G4", "C3G1"] },
-                { prof: 3, enigme: 3, teams: ["C5G3", "C1G4", "C2G1"] },
-                { prof: 4, enigme: 4, teams: ["C5G4", "C1G1", "C2G2"] },
-                { prof: 5, enigme: 3, teams: ["C4G3", "C5G2"] },
-                { prof: 5, enigme: 4, teams: ["C3G3"] },
-                { prof: 6, enigme: 1, teams: ["C4G4"] },
-                { prof: 6, enigme: 2, teams: ["C4G2", "C5G1"] }
+                { room: 1, riddle: 1, groups: ["C5G1", "C1G2", "C2G3", "C3G4"] },
+                { room: 2, riddle: 2, groups: ["C5G2", "C1G3", "C2G4", "C3G1"] },
+                { room: 3, riddle: 3, groups: ["C5G3", "C1G4", "C2G1"] },
+                { room: 4, riddle: 4, groups: ["C5G4", "C1G1", "C2G2"] },
+                { room: 5, riddle: 3, groups: ["C4G3", "C5G2"] },
+                { room: 5, riddle: 4, groups: ["C3G3"] },
+                { room: 6, riddle: 1, groups: ["C4G4"] },
+                { room: 6, riddle: 2, groups: ["C4G2", "C5G1"] }
             ],
             3: [
-                { prof: 1, enigme: 1, teams: ["C4G1", "C5G2", "C1G3", "C2G4"] },
-                { prof: 2, enigme: 2, teams: ["C4G2", "C5G3", "C1G4", "C2G1"] },
-                { prof: 3, enigme: 3, teams: ["C4G3", "C5G4", "C1G1"] },
-                { prof: 4, enigme: 4, teams: ["C4G4", "C5G1", "C1G2"] },
-                { prof: 5, enigme: 3, teams: ["C3G2", "C4G1"] },
-                { prof: 5, enigme: 4, teams: ["C2G3"] },
-                { prof: 6, enigme: 1, teams: ["C3G4"] },
-                { prof: 6, enigme: 2, teams: ["C3G3", "C4G4"] }
+                { room: 1, riddle: 1, groups: ["C4G1", "C5G2", "C1G3", "C2G4"] },
+                { room: 2, riddle: 2, groups: ["C4G2", "C5G3", "C1G4", "C2G1"] },
+                { room: 3, riddle: 3, groups: ["C4G3", "C5G4", "C1G1"] },
+                { room: 4, riddle: 4, groups: ["C4G4", "C5G1", "C1G2"] },
+                { room: 5, riddle: 3, groups: ["C3G2", "C4G1"] },
+                { room: 5, riddle: 4, groups: ["C2G3"] },
+                { room: 6, riddle: 1, groups: ["C3G4"] },
+                { room: 6, riddle: 2, groups: ["C3G3", "C4G4"] }
             ],
             4: [
-                { prof: 1, enigme: 1, teams: ["C3G1", "C4G2", "C5G3", "C1G4"] },
-                { prof: 2, enigme: 2, teams: ["C3G2", "C4G3", "C5G4", "C1G1"] },
-                { prof: 3, enigme: 3, teams: ["C3G3", "C4G4", "C5G1"] },
-                { prof: 4, enigme: 4, teams: ["C3G4", "C4G1", "C5G2"] },
-                { prof: 5, enigme: 3, teams: ["C2G2", "C3G1"] },
-                { prof: 5, enigme: 4, teams: ["C2G4"] },
-                { prof: 6, enigme: 1, teams: ["C2G1"] },
-                { prof: 6, enigme: 2, teams: ["C2G3", "C3G4"] }
+                { room: 1, riddle: 1, groups: ["C3G1", "C4G2", "C5G3", "C1G4"] },
+                { room: 2, riddle: 2, groups: ["C3G2", "C4G3", "C5G4", "C1G1"] },
+                { room: 3, riddle: 3, groups: ["C3G3", "C4G4", "C5G1"] },
+                { room: 4, riddle: 4, groups: ["C3G4", "C4G1", "C5G2"] },
+                { room: 5, riddle: 3, groups: ["C2G2", "C3G1"] },
+                { room: 5, riddle: 4, groups: ["C2G4"] },
+                { room: 6, riddle: 1, groups: ["C2G1"] },
+                { room: 6, riddle: 2, groups: ["C2G3", "C3G4"] }
             ]
         };
 
-        let soundEnabled = true;
-        let appConfig = loadConfig();
-        let teamProgress = loadProgress();
-
-        let currentEnigme = null;
-        let selectedClass = null;
-        let selectedGroup = null;
-        let currentTeam = null;
-        let countdownTimer = null;
-        let confettiAnimationId = null;
-        let draftAnswers = { 1: [], 2: [], 3: [], 4: [] };
-
-        function initSnowflakes() {
-            const layer = document.getElementById("snow-layer");
-            if (!layer || layer.children.length > 0) return;
-            const symbols = ["❄", "✦", "❅"];
-            const count = 14;
-
-            for (let i = 0; i < count; i++) {
-                const flake = document.createElement("span");
-                flake.className = "snowflake";
-                flake.textContent = symbols[i % symbols.length];
-                flake.style.left = `${(i * 7.2 + 2) % 98}%`;
-                flake.style.fontSize = `${12 + (i % 4) * 4}px`;
-                flake.style.animationDuration = `${11 + (i % 5) * 3}s`;
-                flake.style.animationDelay = `${(i % 6) * -2.2}s`;
-                layer.appendChild(flake);
-            }
-        }
-
-        function normalizeText(str) {
-            return (str || "")
+        function normalizeAnswer(text) {
+            return (text || "")
                 .toString()
                 .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "")
@@ -1037,160 +1194,201 @@
                 .trim();
         }
 
-        function normalizeAnswersList(rawValue) {
-            const list = Array.isArray(rawValue)
-                ? rawValue
-                : (typeof rawValue === "string" ? rawValue.split(/[,;\n]+/) : []);
-            const cleaned = [];
+        function sanitizeAnswerList(raw) {
+            const items = Array.isArray(raw)
+                ? raw
+                : (typeof raw === "string" ? raw.split(/[,;\n]+/) : []);
+            const unique = [];
             const seen = new Set();
 
-            list.forEach(item => {
-                const trimmed = (item || "").toString().trim().replace(/\s+/g, " ");
-                if (!trimmed) return;
-                const key = normalizeText(trimmed);
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    cleaned.push(trimmed);
+            items.forEach(entry => {
+                const clean = (entry || "").toString().trim().replace(/\s+/g, " ");
+                if (!clean) return;
+                const norm = normalizeAnswer(clean);
+                if (!seen.has(norm)) {
+                    seen.add(norm);
+                    unique.push(clean);
                 }
             });
-            return cleaned;
+
+            return unique;
         }
 
-        function loadConfig() {
+        function loadAppConfig() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    const mergedAnswers = {};
-                    for (let i = 1; i <= 4; i++) {
-                        const rawAns = parsed.answers && parsed.answers[i] !== undefined
-                            ? parsed.answers[i]
-                            : DEFAULT_CONFIG.answers[i];
-                        const list = normalizeAnswersList(rawAns);
-                        mergedAnswers[i] = list.length > 0 ? list : [...DEFAULT_CONFIG.answers[i]];
-                    }
-                    return {
-                        answers: mergedAnswers,
-                        classes: { ...DEFAULT_CONFIG.classes, ...(parsed.classes || {}) },
-                        rooms: { ...DEFAULT_CONFIG.rooms, ...(parsed.rooms || {}) },
-                        slotMode: parsed.slotMode || "auto"
-                    };
+                const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") {
+                    return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
                 }
-            } catch (err) {
-                console.warn("Erreur lecture configuration :", err);
+
+                const answers = {};
+                for (let r = 1; r <= 4; r++) {
+                    const rawList = parsed.answers && parsed.answers[r] !== undefined
+                        ? parsed.answers[r]
+                        : DEFAULT_APP_CONFIG.answers[r];
+                    const cleanList = sanitizeAnswerList(rawList);
+                    answers[r] = cleanList.length > 0 ? cleanList : [...DEFAULT_APP_CONFIG.answers[r]];
+                }
+
+                const classes = {};
+                for (let c = 1; c <= 5; c++) {
+                    const val = parsed.classes && typeof parsed.classes[c] === "string"
+                        ? parsed.classes[c].trim()
+                        : "";
+                    classes[c] = val || DEFAULT_APP_CONFIG.classes[c];
+                }
+
+                const rooms = {};
+                for (let p = 1; p <= 6; p++) {
+                    const val = parsed.rooms && typeof parsed.rooms[p] === "string"
+                        ? parsed.rooms[p].trim()
+                        : "";
+                    rooms[p] = val || DEFAULT_APP_CONFIG.rooms[p];
+                }
+
+                const validSlots = ["auto", "1", "2", "3", "4"];
+                const slotMode = validSlots.includes(String(parsed.slotMode))
+                    ? String(parsed.slotMode)
+                    : "auto";
+
+                return { answers, classes, rooms, slotMode };
+            } catch (_err) {
+                return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
             }
-            return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         }
 
-        function saveConfig() {
+        function persistAppConfig(cfg) {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
-            } catch (err) {
-                console.warn("Erreur sauvegarde configuration :", err);
+                localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+            } catch (_err) {
+                // Ignore si le stockage local est indisponible
             }
         }
 
-        function loadProgress() {
+        function loadGroupProgress() {
             try {
-                const raw = localStorage.getItem(PROGRESS_KEY);
-                return raw ? JSON.parse(raw) : {};
-            } catch (err) {
+                const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+
+                const cleaned = {};
+                Object.keys(parsed).forEach(code => {
+                    if (!/^C[1-5]G[1-4]$/.test(code)) return;
+                    const arr = Array.isArray(parsed[code]) ? parsed[code] : [];
+                    cleaned[code] = arr
+                        .map(item => {
+                            if (typeof item === "number" && item >= 1 && item <= 4) {
+                                return { slot: item, riddle: item, roomName: "" };
+                            }
+                            if (item && typeof item === "object" && Number(item.riddle) >= 1 && Number(item.riddle) <= 4) {
+                                return {
+                                    slot: Number(item.slot) || 1,
+                                    riddle: Number(item.riddle),
+                                    roomName: typeof item.roomName === "string" ? item.roomName : ""
+                                };
+                            }
+                            return null;
+                        })
+                        .filter(Boolean);
+                });
+                return cleaned;
+            } catch (_err) {
                 return {};
             }
         }
 
-        function saveProgress() {
+        function persistGroupProgress(prog) {
             try {
-                localStorage.setItem(PROGRESS_KEY, JSON.stringify(teamProgress));
-            } catch (err) {
-                console.warn("Erreur sauvegarde progression :", err);
+                localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(prog));
+            } catch (_err) {
+                // Ignore si le stockage local est indisponible
             }
         }
 
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const btn = document.getElementById("sound-toggle-btn");
-            if (btn) {
-                btn.textContent = soundEnabled ? "🔊 Son actif" : "🔇 Son coupé";
+        /* =====================================================================
+           2. ÉTAT DE L'APPLICATION & NAVIGATION D'ÉCRANS
+           ===================================================================== */
+        let appConfig = loadAppConfig();
+        let groupProgress = loadGroupProgress();
+
+        let activeRiddle = null;
+        let activeClassId = null;
+        let activeElfId = null;
+        let activeGroupCode = null;
+        let countdownIntervalId = null;
+        let confettiFrameId = null;
+        let modalAnswerDrafts = { 1: [], 2: [], 3: [], 4: [] };
+
+        function showScreen(screenId) {
+            document.querySelectorAll(".screen").forEach(sec => {
+                sec.classList.toggle("active", sec.id === screenId);
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateSlotIndicator() {
+            const textEl = document.getElementById("slot-status-text");
+            if (!textEl) return;
+            textEl.textContent = appConfig.slotMode === "auto"
+                ? "Rotation : Automatique"
+                : `Rotation : Créneau ${appConfig.slotMode} forcé`;
+        }
+
+        function stopCountdown() {
+            if (countdownIntervalId) {
+                clearInterval(countdownIntervalId);
+                countdownIntervalId = null;
             }
         }
 
-        function playFeedbackSound(isSuccess) {
-            if (!soundEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const now = ctx.currentTime;
-
-                if (isSuccess) {
-                    const notes = [523.25, 659.25, 783.99, 1046.5];
-                    notes.forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = "triangle";
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-                        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
-                        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.28);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.08);
-                        osc.stop(now + idx * 0.08 + 0.3);
-                    });
-                } else {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = "sine";
-                    osc.frequency.setValueAtTime(240, now);
-                    osc.frequency.linearRampToValueAtTime(175, now + 0.22);
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.25);
-                }
-            } catch (err) {
-                // Ignore si l'audio est bloqué par le navigateur
+        function stopConfetti() {
+            if (confettiFrameId) {
+                cancelAnimationFrame(confettiFrameId);
+                confettiFrameId = null;
+            }
+            const canvas = document.getElementById("celebration-canvas");
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                canvas.classList.remove("active");
             }
         }
 
-        function launchConfetti() {
-            const canvas = document.getElementById("confetti-canvas");
+        function triggerConfetti() {
+            const canvas = document.getElementById("celebration-canvas");
             if (!canvas) return;
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
             const ctx = canvas.getContext("2d");
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-            canvas.classList.remove("hidden");
+            canvas.classList.add("active");
 
-            const colors = ["#ef4444", "#22c55e", "#facc15", "#3b82f6", "#ec4899", "#a855f7"];
-            const particles = Array.from({ length: 85 }, () => ({
+            const colors = ["#ef4444", "#22c55e", "#facc15", "#38bdf8", "#f97316", "#e879f9"];
+            const pieces = Array.from({ length: 75 }, () => ({
                 x: Math.random() * canvas.width,
                 y: -20 - Math.random() * 140,
                 w: 7 + Math.random() * 7,
-                h: 5 + Math.random() * 6,
-                vy: 2.5 + Math.random() * 3.8,
-                vx: (Math.random() - 0.5) * 2.5,
+                h: 5 + Math.random() * 5,
+                vx: (Math.random() - 0.5) * 2.4,
+                vy: 2.5 + Math.random() * 3.4,
                 rot: Math.random() * Math.PI * 2,
-                vRot: (Math.random() - 0.5) * 0.16,
+                vRot: (Math.random() - 0.5) * 0.15,
                 color: colors[Math.floor(Math.random() * colors.length)]
             }));
 
-            if (confettiAnimationId) {
-                cancelAnimationFrame(confettiAnimationId);
-            }
+            if (confettiFrameId) cancelAnimationFrame(confettiFrameId);
+            const start = performance.now();
 
-            const startTime = performance.now();
-            function renderFrame(now) {
-                const elapsed = now - startTime;
+            function step(now) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                particles.forEach(p => {
+                pieces.forEach(p => {
                     p.x += p.vx;
                     p.y += p.vy;
                     p.rot += p.vRot;
-
                     ctx.save();
                     ctx.translate(p.x, p.y);
                     ctx.rotate(p.rot);
@@ -1199,443 +1397,405 @@
                     ctx.restore();
                 });
 
-                if (elapsed < 2600) {
-                    confettiAnimationId = requestAnimationFrame(renderFrame);
+                if (now - start < 2400) {
+                    confettiFrameId = requestAnimationFrame(step);
                 } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    canvas.classList.add("hidden");
-                    confettiAnimationId = null;
+                    stopConfetti();
                 }
             }
 
-            confettiAnimationId = requestAnimationFrame(renderFrame);
+            confettiFrameId = requestAnimationFrame(step);
         }
 
-        function stopConfetti() {
-            if (confettiAnimationId) {
-                cancelAnimationFrame(confettiAnimationId);
-                confettiAnimationId = null;
-            }
-            const canvas = document.getElementById("confetti-canvas");
-            if (canvas) {
-                const ctx = canvas.getContext("2d");
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                canvas.classList.add("hidden");
-            }
-        }
-
-        function clearCountdown() {
-            if (countdownTimer) {
-                clearInterval(countdownTimer);
-                countdownTimer = null;
-            }
-        }
-
-        function showSection(sectionId) {
-            ["step-1-home", "step-2-team", "step-3-answer", "step-4-result"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.classList.toggle("hidden", id !== sectionId);
-                }
-            });
-        }
-
-        function updateHeaderSlotIndicator() {
-            const label = document.getElementById("slot-indicator-text");
-            if (!label) return;
-            if (appConfig.slotMode === "auto") {
-                label.textContent = "Mode Créneau : Automatique";
-            } else {
-                label.textContent = `Créneau forcé : ${appConfig.slotMode}`;
-            }
-        }
-
-        function openLetterModal() {
-            document.getElementById("letter-modal").classList.remove("hidden");
-        }
-
-        function closeLetterModal() {
-            document.getElementById("letter-modal").classList.add("hidden");
-        }
-
-        function goToStep1() {
-            clearCountdown();
+        function goHome() {
+            stopCountdown();
             stopConfetti();
-            currentEnigme = null;
-            selectedClass = null;
-            selectedGroup = null;
-            currentTeam = null;
-            showSection("step-1-home");
+            activeRiddle = null;
+            activeClassId = null;
+            activeElfId = null;
+            activeGroupCode = null;
+            showScreen("screen-home");
         }
 
-        function selectEnigme(enigmeNum) {
-            clearCountdown();
+        /* =====================================================================
+           3. PARCOURS DE SÉLECTION (ÉNIGME -> CLASSE -> LUTIN)
+           ===================================================================== */
+        function startRiddleFlow(riddleNum) {
+            stopCountdown();
             stopConfetti();
-            currentEnigme = enigmeNum;
-            selectedClass = null;
-            selectedGroup = null;
-            currentTeam = null;
+            activeRiddle = riddleNum;
+            activeClassId = null;
+            activeElfId = null;
+            activeGroupCode = null;
 
-            document.getElementById("step2-enigme-badge").textContent = `Énigme sélectionnée : ${enigmeNum}`;
-            document.getElementById("substep-class-select").classList.remove("hidden");
-            document.getElementById("substep-group-select").classList.add("hidden");
-            renderClassesGrid();
-            showSection("step-2-team");
+            document.getElementById("team-riddle-badge").textContent = `Énigme sélectionnée : ${riddleNum}`;
+            document.getElementById("substep-class").classList.remove("hidden");
+            document.getElementById("substep-elf").classList.add("hidden");
+
+            renderClassCards();
+            showScreen("screen-team");
         }
 
-        function renderClassesGrid() {
-            const grid = document.getElementById("classes-grid");
-            grid.innerHTML = "";
+        function renderClassCards() {
+            const container = document.getElementById("classes-list");
+            container.innerHTML = "";
 
             for (let c = 1; c <= 5; c++) {
-                const st = CLASS_STYLES[c];
+                const theme = CLASS_THEMES[c];
                 const className = appConfig.classes[c];
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.onclick = () => selectClass(c);
-                btn.className = `p-5 rounded-2xl border-2 text-left shadow-xs hover:shadow-md tactile-btn flex items-center justify-between gap-3 ${st.card}`;
+                btn.onclick = () => chooseClass(c);
+                btn.className = `kiosk-btn p-5 rounded-2xl border-2 text-left shadow-xs hover:shadow-md flex items-center justify-between gap-3 ${theme.card}`;
                 btn.innerHTML = `
-                    <div class="flex items-center gap-3.5">
-                        <span class="w-5 h-5 rounded-full ${st.dot} shrink-0 shadow-2xs"></span>
-                        <div>
-                            <div class="text-xs font-extrabold uppercase tracking-wider ${st.accentText}">Classe ${c}</div>
-                            <div class="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">${className}</div>
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="w-4 h-4 rounded-full ${theme.dot} shrink-0"></span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold uppercase tracking-wider ${theme.label}">Classe ${c}</div>
+                            <div class="font-display text-lg sm:text-xl font-bold text-slate-900 truncate">${escapeHtml(className)}</div>
                         </div>
                     </div>
-                    <span class="text-slate-400 font-bold text-lg">→</span>
+                    <span class="text-slate-500 font-bold text-lg shrink-0">→</span>
                 `;
-                grid.appendChild(btn);
+                container.appendChild(btn);
             }
         }
 
-        function selectClass(classNum) {
-            selectedClass = classNum;
-            const st = CLASS_STYLES[classNum];
-            const pill = document.getElementById("selected-class-pill");
-            pill.className = `px-4 py-1.5 rounded-full font-bold text-sm border ${st.badge}`;
-            pill.textContent = appConfig.classes[classNum];
+        function chooseClass(classId) {
+            activeClassId = classId;
+            const theme = CLASS_THEMES[classId];
+            const banner = document.getElementById("chosen-class-banner");
+            banner.className = `px-4 py-1.5 rounded-full font-bold text-sm border ${theme.badge}`;
+            banner.textContent = appConfig.classes[classId];
 
-            document.getElementById("substep-class-select").classList.add("hidden");
-            document.getElementById("substep-group-select").classList.remove("hidden");
-            renderGroupsGrid();
+            document.getElementById("substep-class").classList.add("hidden");
+            document.getElementById("substep-elf").classList.remove("hidden");
+            renderElfCards();
         }
 
-        function backToClassSelect() {
-            selectedClass = null;
-            document.getElementById("substep-group-select").classList.add("hidden");
-            document.getElementById("substep-class-select").classList.remove("hidden");
+        function backToClassChoice() {
+            activeClassId = null;
+            document.getElementById("substep-elf").classList.add("hidden");
+            document.getElementById("substep-class").classList.remove("hidden");
         }
 
-        function renderGroupsGrid() {
-            const grid = document.getElementById("groups-grid");
-            grid.innerHTML = "";
-            const st = CLASS_STYLES[selectedClass];
+        function renderElfCards() {
+            const container = document.getElementById("elves-list");
+            container.innerHTML = "";
+            const theme = CLASS_THEMES[activeClassId];
 
             for (let g = 1; g <= 4; g++) {
-                const lutin = LUTINS[g];
+                const elf = ELF_GROUPS[g];
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.onclick = () => selectGroup(g);
-                btn.className = `p-4 sm:p-5 rounded-3xl border-2 bg-white hover:bg-slate-50 ${st.card} shadow-xs hover:shadow-md tactile-btn flex flex-col items-center text-center gap-3`;
+                btn.onclick = () => chooseElf(g);
+                btn.className = `kiosk-btn p-4 sm:p-5 rounded-3xl border-2 bg-white hover:bg-slate-50 ${theme.card} shadow-xs hover:shadow-md flex flex-col items-center text-center gap-3`;
                 btn.innerHTML = `
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white p-2 border border-slate-200 shadow-2xs flex items-center justify-center">
-                        ${lutin.svg}
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white p-1.5 border border-slate-200 shadow-2xs flex items-center justify-center">
+                        ${elf.svg}
                     </div>
                     <div>
                         <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Groupe ${g}</div>
-                        <div class="font-display text-lg sm:text-xl font-bold text-slate-900">${lutin.name}</div>
+                        <div class="font-display text-lg sm:text-xl font-bold text-slate-900">${escapeHtml(elf.name)}</div>
                     </div>
                 `;
-                grid.appendChild(btn);
+                container.appendChild(btn);
             }
         }
 
-        function selectGroup(groupNum) {
-            selectedGroup = groupNum;
-            currentTeam = `C${selectedClass}G${selectedGroup}`;
+        function findSlotAssignment(groupCode, slot) {
+            const entries = ROTATION_PLAN[slot] || [];
+            return entries.find(item => item.groups.includes(groupCode)) || null;
+        }
 
-            const st = CLASS_STYLES[selectedClass];
-            const lutin = LUTINS[selectedGroup];
+        function chooseElf(elfId) {
+            activeElfId = elfId;
+            activeGroupCode = `C${activeClassId}G${activeElfId}`;
 
-            document.getElementById("step3-enigme-pill").textContent = `Énigme ${currentEnigme}`;
-            document.getElementById("step3-enigme-num").textContent = `${currentEnigme}`;
-            document.getElementById("step3-lutin-box").innerHTML = lutin.svg;
+            const theme = CLASS_THEMES[activeClassId];
+            const elf = ELF_GROUPS[activeElfId];
 
-            const badge = document.getElementById("step3-class-badge");
-            badge.className = `inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold border mb-1 ${st.badge}`;
-            badge.textContent = appConfig.classes[selectedClass];
+            document.getElementById("riddle-pill-badge").textContent = `Énigme ${activeRiddle}`;
+            document.getElementById("riddle-number-label").textContent = `${activeRiddle}`;
+            document.getElementById("riddle-elf-svg").innerHTML = elf.svg;
 
-            document.getElementById("step3-group-title").textContent = lutin.name;
-            document.getElementById("step3-code-label").textContent = currentTeam;
+            const classTag = document.getElementById("riddle-class-tag");
+            classTag.className = `inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold border mb-1 ${theme.badge}`;
+            classTag.textContent = appConfig.classes[activeClassId];
 
-            const input = document.getElementById("answer-input");
+            document.getElementById("riddle-elf-name").textContent = elf.name;
+            document.getElementById("riddle-group-code").textContent = activeGroupCode;
+
+            const detectedSlot = detectCurrentSlotForGroup(activeGroupCode, activeRiddle);
+            const assignment = findSlotAssignment(activeGroupCode, detectedSlot);
+            const roomLabel = assignment ? (appConfig.rooms[assignment.room] || `Poste ${assignment.room}`) : "";
+            document.getElementById("riddle-station-hint").textContent = roomLabel
+                ? `Créneau ${detectedSlot} • ${roomLabel}`
+                : `Créneau ${detectedSlot}`;
+
+            const input = document.getElementById("riddle-answer-input");
             input.value = "";
-            input.classList.remove("animate-shake");
-            document.getElementById("error-box").classList.add("hidden");
+            input.classList.remove("shake-error");
+            document.getElementById("riddle-error-box").classList.add("hidden");
 
-            showSection("step-3-answer");
+            showScreen("screen-riddle");
             setTimeout(() => input.focus(), 60);
         }
 
-        function backToGroupSelect() {
-            selectedGroup = null;
-            currentTeam = null;
-            showSection("step-2-team");
-            document.getElementById("substep-class-select").classList.add("hidden");
-            document.getElementById("substep-group-select").classList.remove("hidden");
+        function backToElfChoice() {
+            activeElfId = null;
+            activeGroupCode = null;
+            showScreen("screen-team");
+            document.getElementById("substep-class").classList.add("hidden");
+            document.getElementById("substep-elf").classList.remove("hidden");
         }
 
-        function parseTeamCode(teamCode) {
-            const match = /^C([1-5])G([1-4])$/.exec(teamCode);
-            if (!match) return { classNum: 1, groupNum: 1 };
-            return {
-                classNum: parseInt(match[1], 10),
-                groupNum: parseInt(match[2], 10)
-            };
+        /* =====================================================================
+           4. VALIDATION DES RÉPONSES MULTIPLES & LOGIQUE DE ROTATION / RETOUR
+           ===================================================================== */
+        function detectCurrentSlotForGroup(groupCode, riddleNum) {
+            if (appConfig.slotMode !== "auto") {
+                return Number(appConfig.slotMode) || 1;
+            }
+            for (let s = 1; s <= 4; s++) {
+                const match = (ROTATION_PLAN[s] || []).find(
+                    entry => entry.riddle === riddleNum && entry.groups.includes(groupCode)
+                );
+                if (match) return s;
+            }
+            const doneCount = (groupProgress[groupCode] || []).length;
+            return Math.min(4, Math.max(1, doneCount + 1));
         }
 
-        function getTeamSlotAssignment(teamCode, slot) {
-            const list = ROTATION_SCHEDULE[slot] || [];
-            return list.find(entry => entry.teams.includes(teamCode)) || null;
-        }
-
-        function submitAnswer(event) {
+        function validateRiddleAnswer(event) {
             event.preventDefault();
-            const input = document.getElementById("answer-input");
-            const errorBox = document.getElementById("error-box");
-            const normalizedUserAnswer = normalizeText(input.value);
+            const input = document.getElementById("riddle-answer-input");
+            const errorBox = document.getElementById("riddle-error-box");
+            const userNorm = normalizeAnswer(input.value);
 
-            if (!normalizedUserAnswer) {
+            if (!userNorm) {
                 input.focus();
                 return;
             }
 
-            const acceptedList = normalizeAnswersList(appConfig.answers[currentEnigme] || []);
-            const acceptedNormalizedSet = new Set(acceptedList.map(item => normalizeText(item)));
+            const acceptedAnswers = sanitizeAnswerList(appConfig.answers[activeRiddle] || []);
+            const acceptedSet = new Set(acceptedAnswers.map(ans => normalizeAnswer(ans)));
 
-            if (acceptedNormalizedSet.has(normalizedUserAnswer)) {
+            if (acceptedSet.has(userNorm)) {
                 errorBox.classList.add("hidden");
-                playFeedbackSound(true);
-                handleValidAnswer();
+                handleRiddleSuccess();
             } else {
-                playFeedbackSound(false);
                 errorBox.classList.remove("hidden");
-                input.classList.remove("animate-shake");
+                input.classList.remove("shake-error");
                 void input.offsetWidth;
-                input.classList.add("animate-shake");
+                input.classList.add("shake-error");
                 input.select();
             }
         }
 
-        function computeDestination(teamCode, solvedEnigme) {
-            let detectedSlot = null;
+        function handleRiddleSuccess() {
+            const currentSlot = detectCurrentSlotForGroup(activeGroupCode, activeRiddle);
+            const assignment = findSlotAssignment(activeGroupCode, currentSlot);
+            const currentRoomName = assignment
+                ? (appConfig.rooms[assignment.room] || `Salle ${assignment.room}`)
+                : "";
 
-            if (appConfig.slotMode !== "auto") {
-                detectedSlot = parseInt(appConfig.slotMode, 10);
-            } else {
-                for (let slot = 1; slot <= 4; slot++) {
-                    const match = ROTATION_SCHEDULE[slot].find(
-                        entry => entry.enigme === solvedEnigme && entry.teams.includes(teamCode)
-                    );
-                    if (match) {
-                        detectedSlot = slot;
-                        break;
-                    }
-                }
+            if (!Array.isArray(groupProgress[activeGroupCode])) {
+                groupProgress[activeGroupCode] = [];
             }
 
-            if (!detectedSlot) {
-                detectedSlot = 1;
-            }
-
-            if (!Array.isArray(teamProgress[teamCode])) {
-                teamProgress[teamCode] = [];
-            }
-
-            const alreadyLogged = teamProgress[teamCode].some(
-                item => (typeof item === "object" ? item.enigme : item) === solvedEnigme
+            const alreadyRecorded = groupProgress[activeGroupCode].some(
+                item => Number(item.riddle) === Number(activeRiddle)
             );
 
-            if (!alreadyLogged) {
-                const slotAssignment = getTeamSlotAssignment(teamCode, detectedSlot);
-                teamProgress[teamCode].push({
-                    slot: detectedSlot,
-                    enigme: solvedEnigme,
-                    roomName: slotAssignment ? (appConfig.rooms[slotAssignment.prof] || `Salle ${slotAssignment.prof}`) : ""
+            if (!alreadyRecorded) {
+                groupProgress[activeGroupCode].push({
+                    slot: currentSlot,
+                    riddle: activeRiddle,
+                    roomName: currentRoomName
                 });
-                saveProgress();
+                persistGroupProgress(groupProgress);
             }
 
-            const completedCount = teamProgress[teamCode].length;
-            const shouldReturnToStart = detectedSlot >= 4 || completedCount >= 4;
+            const completedRiddlesCount = groupProgress[activeGroupCode].length;
+            const isFinalRiddleForGroup = currentSlot >= 4 || completedRiddlesCount >= 4;
 
-            if (shouldReturnToStart) {
-                const startAssignment = getTeamSlotAssignment(teamCode, 1);
-                return {
-                    currentSlot: detectedSlot,
-                    returnToStart: true,
-                    originClassName: appConfig.classes[selectedClass],
-                    startRoomName: startAssignment ? (appConfig.rooms[startAssignment.prof] || `Salle ${startAssignment.prof}`) : "",
-                    startEnigme: startAssignment ? startAssignment.enigme : 1,
-                    history: teamProgress[teamCode]
-                };
-            }
+            const elf = ELF_GROUPS[activeElfId];
+            const className = appConfig.classes[activeClassId];
 
-            const nextSlot = Math.min(4, detectedSlot + 1);
-            const nextAssignment = getTeamSlotAssignment(teamCode, nextSlot) || ROTATION_SCHEDULE[nextSlot][0];
-            const teamsInSameRoom = ROTATION_SCHEDULE[nextSlot]
-                .filter(entry => entry.prof === nextAssignment.prof)
-                .flatMap(entry => entry.teams);
+            document.getElementById("result-elf-avatar").innerHTML = elf.svg;
+            document.getElementById("result-team-meta").textContent = `${className} • ${elf.name} • Énigme ${activeRiddle} validée`;
 
-            return {
-                currentSlot: detectedSlot,
-                nextSlot: nextSlot,
-                returnToStart: false,
-                roomName: appConfig.rooms[nextAssignment.prof] || `Salle ${nextAssignment.prof}`,
-                nextEnigme: nextAssignment.enigme,
-                roomTeams: teamsInSameRoom
-            };
-        }
+            const nextPanel = document.getElementById("result-next-panel");
+            const returnPanel = document.getElementById("result-return-panel");
 
-        function handleValidAnswer() {
-            const info = computeDestination(currentTeam, currentEnigme);
-            const lutin = LUTINS[selectedGroup];
-            const className = appConfig.classes[selectedClass];
+            if (isFinalRiddleForGroup) {
+                document.getElementById("result-heading").textContent = "4e énigme terminée !";
+                nextPanel.classList.add("hidden");
+                returnPanel.classList.remove("hidden");
 
-            document.getElementById("step4-lutin-avatar").innerHTML = lutin.svg;
-            document.getElementById("step4-subtitle").textContent = `${className} • ${lutin.name} • Créneau ${info.currentSlot}`;
+                const startAssign = findSlotAssignment(activeGroupCode, 1);
+                const startRoomText = startAssign
+                    ? `Station de départ (Créneau 1) : ${appConfig.rooms[startAssign.room] || `Salle ${startAssign.room}`} — Énigme ${startAssign.riddle}`
+                    : `Retournez auprès de ${className}.`;
 
-            const nextBox = document.getElementById("step4-next-container");
-            const finishBox = document.getElementById("step4-finish-container");
+                document.getElementById("return-origin-class").textContent = className;
+                document.getElementById("return-origin-station").textContent = startRoomText;
 
-            if (info.returnToStart) {
-                document.getElementById("step4-title").textContent = "Parcours terminé !";
-                nextBox.classList.add("hidden");
-                finishBox.classList.remove("hidden");
-
-                document.getElementById("finish-origin-class").textContent = info.originClassName;
-                document.getElementById("finish-origin-room").textContent = info.startRoomName
-                    ? `Point de départ (Créneau 1) : ${info.startRoomName} — Énigme ${info.startEnigme}`
-                    : "Rejoignez votre classe et votre maîtresse.";
-
-                const recapList = document.getElementById("finish-recap-list");
-                recapList.innerHTML = "";
-                const sorted = [...(info.history || [])].sort((a, b) => (a.slot || 0) - (b.slot || 0));
-                sorted.forEach((stepObj, index) => {
-                    const slotNum = stepObj.slot || (index + 1);
-                    const enigmeNum = typeof stepObj === "object" ? stepObj.enigme : stepObj;
-                    const roomLabel = typeof stepObj === "object" && stepObj.roomName ? ` (${stepObj.roomName})` : "";
-                    const itemEl = document.createElement("div");
-                    itemEl.className = "px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold";
-                    itemEl.innerHTML = `<span class="text-indigo-700 font-bold">Tour ${slotNum} :</span> Énigme ${enigmeNum}<span class="text-xs text-slate-500 font-normal">${roomLabel}</span>`;
-                    recapList.appendChild(itemEl);
+                const historyList = document.getElementById("return-history-list");
+                historyList.innerHTML = "";
+                const sortedHistory = [...groupProgress[activeGroupCode]].sort((a, b) => a.slot - b.slot);
+                sortedHistory.forEach((entry, idx) => {
+                    const div = document.createElement("div");
+                    div.className = "px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold";
+                    const roomSuffix = entry.roomName ? ` (${escapeHtml(entry.roomName)})` : "";
+                    div.innerHTML = `<span class="text-emerald-700 font-extrabold">Étape ${idx + 1} :</span> Énigme ${entry.riddle}<span class="text-xs text-slate-500 font-normal">${roomSuffix}</span>`;
+                    historyList.appendChild(div);
                 });
             } else {
-                document.getElementById("step4-title").textContent = "En route vers la salle suivante !";
-                finishBox.classList.add("hidden");
-                nextBox.classList.remove("hidden");
+                const nextSlot = Math.min(4, currentSlot + 1);
+                const nextAssign = findSlotAssignment(activeGroupCode, nextSlot) || ROTATION_PLAN[nextSlot][0];
+                const nextRoomLabel = appConfig.rooms[nextAssign.room] || `Salle ${nextAssign.room}`;
 
-                document.getElementById("next-room-name").textContent = info.roomName;
-                document.getElementById("next-enigme-label").textContent = `Énigme à résoudre : Énigme ${info.nextEnigme}`;
+                document.getElementById("result-heading").textContent = "En route vers la salle suivante !";
+                returnPanel.classList.add("hidden");
+                nextPanel.classList.remove("hidden");
 
-                const teamsContainer = document.getElementById("next-room-teams");
-                teamsContainer.innerHTML = "";
+                document.getElementById("result-next-station").textContent = nextRoomLabel;
+                document.getElementById("result-next-riddle").textContent = `Énigme à résoudre : Énigme ${nextAssign.riddle}`;
 
-                info.roomTeams.forEach(code => {
-                    const parsed = parseTeamCode(code);
-                    const cStyle = CLASS_STYLES[parsed.classNum] || CLASS_STYLES[1];
-                    const gLutin = LUTINS[parsed.groupNum] || LUTINS[1];
-                    const cLabel = appConfig.classes[parsed.classNum] || `Classe ${parsed.classNum}`;
-                    const isCurrentTeam = code === currentTeam;
+                const coGroups = (ROTATION_PLAN[nextSlot] || [])
+                    .filter(item => item.room === nextAssign.room)
+                    .flatMap(item => item.groups);
+
+                const coContainer = document.getElementById("result-co-teams");
+                coContainer.innerHTML = "";
+
+                coGroups.forEach(code => {
+                    const match = /^C([1-5])G([1-4])$/.exec(code);
+                    if (!match) return;
+                    const cNum = Number(match[1]);
+                    const gNum = Number(match[2]);
+                    const st = CLASS_THEMES[cNum];
+                    const gElf = ELF_GROUPS[gNum];
+                    const cName = appConfig.classes[cNum];
+                    const isSelf = code === activeGroupCode;
 
                     const card = document.createElement("div");
-                    card.className = `flex items-center gap-3 p-2.5 rounded-xl border ${cStyle.card} ${isCurrentTeam ? "ring-2 ring-indigo-600" : ""}`;
+                    card.className = `flex items-center gap-3 p-2.5 rounded-xl border ${st.card} ${isSelf ? "ring-2 ring-emerald-700" : ""}`;
                     card.innerHTML = `
                         <div class="w-10 h-10 rounded-xl bg-white p-1 border border-slate-200 shrink-0">
-                            ${gLutin.svg}
+                            ${gElf.svg}
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs font-extrabold text-slate-900 truncate">${cLabel}</div>
-                            <div class="text-xs font-semibold text-slate-600">${gLutin.name}${isCurrentTeam ? " • Vous" : ""}</div>
+                            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(cName)}</div>
+                            <div class="text-xs font-semibold text-slate-600">${escapeHtml(gElf.name)}${isSelf ? " • Votre groupe" : ""}</div>
                         </div>
                     `;
-                    teamsContainer.appendChild(card);
+                    coContainer.appendChild(card);
                 });
             }
 
-            showSection("step-4-result");
-            launchConfetti();
-            startReturnCountdown(12);
+            showScreen("screen-result");
+            triggerConfetti();
+            startResultCountdown(12);
         }
 
-        function startReturnCountdown(seconds) {
-            clearCountdown();
-            let remaining = seconds;
-            const display = document.getElementById("countdown-display");
-            if (display) display.textContent = `${remaining}s`;
+        function startResultCountdown(seconds) {
+            stopCountdown();
+            let left = seconds;
+            const el = document.getElementById("result-countdown");
+            if (el) el.textContent = `${left}s`;
 
-            countdownTimer = setInterval(() => {
-                remaining -= 1;
-                if (display) display.textContent = `${Math.max(0, remaining)}s`;
-                if (remaining <= 0) {
-                    returnHomeNow();
+            countdownIntervalId = setInterval(() => {
+                left -= 1;
+                if (el) el.textContent = `${Math.max(0, left)}s`;
+                if (left <= 0) {
+                    goHome();
                 }
             }, 1000);
         }
 
-        function returnHomeNow() {
-            clearCountdown();
-            stopConfetti();
-            goToStep1();
+        /* =====================================================================
+           5. MODALE LETTRE & MODALE MODE ENSEIGNANT
+           ===================================================================== */
+        function openLetterModal() {
+            document.getElementById("modal-letter").classList.add("active");
         }
 
-        /* --- MODE ENSEIGNANT --- */
+        function closeLetterModal() {
+            document.getElementById("modal-letter").classList.remove("active");
+        }
 
-        function renderAnswersManager() {
-            const container = document.getElementById("teacher-answers-manager");
+        function openTeacherModal() {
+            for (let r = 1; r <= 4; r++) {
+                modalAnswerDrafts[r] = sanitizeAnswerList(appConfig.answers[r] || []);
+            }
+            renderTeacherAnswerChips();
+
+            for (let c = 1; c <= 5; c++) {
+                document.getElementById(`teacher-class-${c}`).value = appConfig.classes[c] || "";
+            }
+            for (let p = 1; p <= 6; p++) {
+                document.getElementById(`teacher-room-${p}`).value = appConfig.rooms[p] || "";
+            }
+            document.getElementById("teacher-slot-mode").value = appConfig.slotMode || "auto";
+            document.getElementById("reset-confirm-bar").classList.add("hidden");
+
+            renderTeacherProgressGrid();
+            document.getElementById("modal-teacher").classList.add("active");
+        }
+
+        function closeTeacherModal() {
+            document.getElementById("reset-confirm-bar").classList.add("hidden");
+            document.getElementById("modal-teacher").classList.remove("active");
+        }
+
+        function renderTeacherAnswerChips() {
+            const container = document.getElementById("teacher-answers-container");
             container.innerHTML = "";
 
-            for (let i = 1; i <= 4; i++) {
-                const list = draftAnswers[i] || [];
+            for (let r = 1; r <= 4; r++) {
+                const list = modalAnswerDrafts[r] || [];
                 const card = document.createElement("div");
                 card.className = "rounded-2xl border border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-between gap-3";
 
-                const chipsHtml = list.length > 0
+                const chips = list.length > 0
                     ? list.map((ans, idx) => `
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800">
-                            <span>${ans}</span>
+                            <span>${escapeHtml(ans)}</span>
                             <button
                                 type="button"
-                                onclick="removeDraftAnswer(${i}, ${idx})"
+                                onclick="removeModalAnswer(${r}, ${idx})"
                                 class="text-slate-400 hover:text-rose-600 font-extrabold leading-none px-0.5"
-                                title="Supprimer cette réponse"
+                                title="Retirer cette réponse"
                             >×</button>
                         </span>
                     `).join("")
-                    : `<span class="text-xs italic text-amber-800">Aucune réponse configurée</span>`;
+                    : `<span class="text-xs italic text-amber-800">Ajoutez au moins une réponse acceptée</span>`;
 
                 card.innerHTML = `
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-display font-bold text-sm text-slate-900">Énigme ${i}</span>
-                            <span class="text-[11px] font-bold text-slate-500">${list.length} réponse(s)</span>
+                            <span class="font-display font-bold text-sm text-slate-900">Énigme ${r}</span>
+                            <span class="text-[11px] font-bold text-slate-500">${list.length} variante(s)</span>
                         </div>
-                        <div class="flex flex-wrap gap-1.5 min-h-[30px] mb-2.5">
-                            ${chipsHtml}
+                        <div class="flex flex-wrap gap-1.5 min-h-[28px] mb-2.5">
+                            ${chips}
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <input
-                            id="cfg-ans-input-${i}"
+                            id="modal-ans-input-${r}"
                             type="text"
-                            placeholder="Ajouter une réponse (ou rep1, rep2)"
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftAnswer(${i});}"
-                            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium outline-none focus:border-indigo-500"
+                            placeholder="Nouvelle réponse (ex. : lutin, elfe)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();addModalAnswer(${r});}"
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium outline-none focus:border-emerald-600"
                         >
                         <button
                             type="button"
-                            onclick="addDraftAnswer(${i})"
-                            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0"
+                            onclick="addModalAnswer(${r})"
+                            class="px-3.5 py-2 rounded-xl bg-[#143628] hover:bg-emerald-900 text-white text-xs font-bold shrink-0"
                         >
                             Ajouter
                         </button>
@@ -1645,146 +1805,168 @@
             }
         }
 
-        function addDraftAnswer(enigmeNum) {
-            const input = document.getElementById(`cfg-ans-input-${enigmeNum}`);
+        function addModalAnswer(riddleNum) {
+            const input = document.getElementById(`modal-ans-input-${riddleNum}`);
             if (!input) return;
             const raw = input.value.trim();
             if (!raw) return;
 
-            draftAnswers[enigmeNum] = normalizeAnswersList([
-                ...(draftAnswers[enigmeNum] || []),
+            modalAnswerDrafts[riddleNum] = sanitizeAnswerList([
+                ...(modalAnswerDrafts[riddleNum] || []),
                 ...raw.split(/[,;\n]+/)
             ]);
             input.value = "";
-            renderAnswersManager();
-            const nextInput = document.getElementById(`cfg-ans-input-${enigmeNum}`);
+            renderTeacherAnswerChips();
+            const nextInput = document.getElementById(`modal-ans-input-${riddleNum}`);
             if (nextInput) nextInput.focus();
         }
 
-        function removeDraftAnswer(enigmeNum, index) {
-            if (!Array.isArray(draftAnswers[enigmeNum])) return;
-            draftAnswers[enigmeNum].splice(index, 1);
-            renderAnswersManager();
+        function removeModalAnswer(riddleNum, index) {
+            if (!Array.isArray(modalAnswerDrafts[riddleNum])) return;
+            modalAnswerDrafts[riddleNum].splice(index, 1);
+            renderTeacherAnswerChips();
         }
 
-        function openTeacherModal() {
-            for (let i = 1; i <= 4; i++) {
-                draftAnswers[i] = normalizeAnswersList(appConfig.answers[i] || []);
-            }
-            renderAnswersManager();
-
-            for (let c = 1; c <= 5; c++) {
-                document.getElementById(`cfg-class-${c}`).value = appConfig.classes[c] || "";
-            }
-            for (let p = 1; p <= 6; p++) {
-                document.getElementById(`cfg-room-${p}`).value = appConfig.rooms[p] || "";
-            }
-            document.getElementById("cfg-slot-mode").value = appConfig.slotMode || "auto";
-
-            renderTeacherDashboard();
-            document.getElementById("teacher-modal").classList.remove("hidden");
-        }
-
-        function closeTeacherModal() {
-            document.getElementById("teacher-modal").classList.add("hidden");
-        }
-
-        function saveTeacherSettings() {
-            for (let i = 1; i <= 4; i++) {
-                const pendingInput = document.getElementById(`cfg-ans-input-${i}`);
-                if (pendingInput && pendingInput.value.trim()) {
-                    draftAnswers[i] = normalizeAnswersList([
-                        ...(draftAnswers[i] || []),
-                        ...pendingInput.value.split(/[,;\n]+/)
+        function saveTeacherModalSettings() {
+            for (let r = 1; r <= 4; r++) {
+                const pending = document.getElementById(`modal-ans-input-${r}`);
+                if (pending && pending.value.trim()) {
+                    modalAnswerDrafts[r] = sanitizeAnswerList([
+                        ...(modalAnswerDrafts[r] || []),
+                        ...pending.value.split(/[,;\n]+/)
                     ]);
                 }
-                const cleaned = normalizeAnswersList(draftAnswers[i] || []);
+                const cleaned = sanitizeAnswerList(modalAnswerDrafts[r] || []);
                 if (cleaned.length > 0) {
-                    appConfig.answers[i] = cleaned;
+                    appConfig.answers[r] = cleaned;
                 }
             }
 
             for (let c = 1; c <= 5; c++) {
-                const val = document.getElementById(`cfg-class-${c}`).value.trim();
+                const val = document.getElementById(`teacher-class-${c}`).value.trim();
                 if (val) appConfig.classes[c] = val;
             }
 
             for (let p = 1; p <= 6; p++) {
-                const val = document.getElementById(`cfg-room-${p}`).value.trim();
+                const val = document.getElementById(`teacher-room-${p}`).value.trim();
                 if (val) appConfig.rooms[p] = val;
             }
 
-            appConfig.slotMode = document.getElementById("cfg-slot-mode").value;
-            saveConfig();
-            updateHeaderSlotIndicator();
-            if (!document.getElementById("step-2-team").classList.contains("hidden")) {
-                renderClassesGrid();
+            appConfig.slotMode = document.getElementById("teacher-slot-mode").value;
+            persistAppConfig(appConfig);
+            updateSlotIndicator();
+
+            if (document.getElementById("screen-team").classList.contains("active")) {
+                renderClassCards();
+                if (!document.getElementById("substep-elf").classList.contains("hidden") && activeClassId) {
+                    renderElfCards();
+                }
             }
+
             closeTeacherModal();
         }
 
-        function restoreDefaultConfig() {
-            appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-            saveConfig();
+        function resetDefaultSettings() {
+            appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+            persistAppConfig(appConfig);
+            updateSlotIndicator();
             openTeacherModal();
-            updateHeaderSlotIndicator();
         }
 
-        function resetProgress() {
-            teamProgress = {};
-            saveProgress();
-            renderTeacherDashboard();
+        function requestResetProgress() {
+            document.getElementById("reset-confirm-bar").classList.remove("hidden");
         }
 
-        function renderTeacherDashboard() {
-            const grid = document.getElementById("dashboard-grid");
+        function cancelResetProgress() {
+            document.getElementById("reset-confirm-bar").classList.add("hidden");
+        }
+
+        function confirmResetProgress() {
+            groupProgress = {};
+            persistGroupProgress(groupProgress);
+            document.getElementById("reset-confirm-bar").classList.add("hidden");
+            renderTeacherProgressGrid();
+        }
+
+        function renderTeacherProgressGrid() {
+            const grid = document.getElementById("teacher-progress-grid");
             grid.innerHTML = "";
 
             for (let c = 1; c <= 5; c++) {
-                const st = CLASS_STYLES[c];
+                const st = CLASS_THEMES[c];
                 const className = appConfig.classes[c];
 
                 for (let g = 1; g <= 4; g++) {
-                    const teamCode = `C${c}G${g}`;
-                    const lutin = LUTINS[g];
-                    const solved = teamProgress[teamCode] || [];
-                    const isFinished = solved.length >= 4;
-                    const nextSlot = Math.min(4, solved.length + 1);
-                    const assign = getTeamSlotAssignment(teamCode, nextSlot);
+                    const code = `C${c}G${g}`;
+                    const elf = ELF_GROUPS[g];
+                    const done = groupProgress[code] || [];
+                    const count = done.length;
+                    const finished = count >= 4;
+                    const nextSlot = Math.min(4, count + 1);
+                    const assign = findSlotAssignment(code, nextSlot);
 
-                    const statusLabel = isFinished
+                    const statusText = finished
                         ? `Retour départ (${className})`
-                        : (assign ? `Én. ${assign.enigme} • ${appConfig.rooms[assign.prof]}` : "En cours");
+                        : (assign ? `Én. ${assign.riddle} • ${appConfig.rooms[assign.room] || `Poste ${assign.room}`}` : "En cours");
 
-                    const item = document.createElement("div");
-                    item.className = `rounded-xl border p-2.5 flex items-center gap-2.5 ${st.card}`;
-                    item.innerHTML = `
+                    const card = document.createElement("div");
+                    card.className = `rounded-xl border p-2.5 flex items-center gap-2.5 ${st.card}`;
+                    card.innerHTML = `
                         <div class="w-9 h-9 rounded-lg bg-white p-0.5 border border-slate-200 shrink-0">
-                            ${lutin.svg}
+                            ${elf.svg}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-extrabold text-slate-900 truncate">${className} • ${lutin.shortName}</span>
-                                <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white/80 text-slate-800 shrink-0">${solved.length}/4</span>
+                                <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(className)} • ${escapeHtml(elf.shortName)}</span>
+                                <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white/85 text-slate-800 shrink-0">${count}/4</span>
                             </div>
-                            <div class="text-[11px] font-medium text-slate-600 truncate mt-0.5">${statusLabel}</div>
+                            <div class="text-[11px] font-medium text-slate-600 truncate mt-0.5">${escapeHtml(statusText)}</div>
                         </div>
                     `;
-                    grid.appendChild(item);
+                    grid.appendChild(card);
                 }
             }
         }
 
+        function escapeHtml(str) {
+            return (str || "")
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function setupBackgroundSnow() {
+            const backdrop = document.getElementById("snow-backdrop");
+            if (!backdrop || backdrop.children.length > 0) return;
+            const glyphs = ["❄", "✦", "❅"];
+            for (let i = 0; i < 14; i++) {
+                const flake = document.createElement("span");
+                flake.className = "snow-flake";
+                flake.textContent = glyphs[i % glyphs.length];
+                flake.style.left = `${(i * 7.1 + 2) % 98}%`;
+                flake.style.fontSize = `${12 + (i % 4) * 3}px`;
+                flake.style.animationDuration = `${11 + (i % 5) * 3}s`;
+                flake.style.animationDelay = `${(i % 6) * -2}s`;
+                backdrop.appendChild(flake);
+            }
+        }
+
         window.addEventListener("resize", () => {
-            const canvas = document.getElementById("confetti-canvas");
-            if (canvas && !canvas.classList.contains("hidden")) {
+            const canvas = document.getElementById("celebration-canvas");
+            if (canvas && canvas.classList.contains("active")) {
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
             }
         });
 
-        initSnowflakes();
-        updateHeaderSlotIndicator();
+        document.addEventListener("DOMContentLoaded", () => {
+            setupBackgroundSnow();
+            updateSlotIndicator();
+            showScreen("screen-home");
+        });
     </script>
 </body>
 </html>
