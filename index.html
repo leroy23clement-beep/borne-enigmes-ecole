@@ -1,42 +1,622 @@
-<!-- ... existing code ... -->
-                <!-- Écran Fin des 4 énigmes -->
-                <div id="step4-finish-container" class="hidden p-6 sm:p-8 text-center space-y-4">
-                    <div class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-sm">
-                        4 / 4 Énigmes terminées !
-                    </div>
-                    <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">
-                        Félicitations ! Vous avez terminé les 4 énigmes !
-                    </h3>
-                    <p id="finish-return-message" class="text-lg sm:text-xl text-slate-700">
-                        Retournez dès maintenant à votre <strong>point de départ</strong> : <strong id="finish-origin-class" class="text-indigo-700">Mme Déjardin</strong>.
-                    </p>
-                    <div id="finish-recap" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left max-w-xl mx-auto">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 text-center">
-                            Récapitulatif de votre parcours
-                        </p>
-                        <div id="finish-recap-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                            <!-- Généré dynamiquement par JS -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borne des Énigmes de Noël — Parcours Interactif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+            --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: radial-gradient(circle at top left, #fef9c3 0%, #fff7ed 35%, #f0fdf4 75%, #eff6ff 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: var(--font-display);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        .tactile-btn {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+        }
+
+        .tactile-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .tactile-btn:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 45;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+    <!-- Canvas festif pour les confettis de validation -->
+    <canvas id="confetti-canvas" class="hidden"></canvas>
+
+    <!-- Barre supérieure discrète -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 relative z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 via-red-500 to-amber-500 text-white flex items-center justify-center shadow-md font-display text-xl font-bold select-none">
+                🎄
+            </div>
+            <div>
+                <h1 class="font-display text-lg sm:text-2xl font-bold tracking-tight text-slate-900 leading-tight">
+                    Borne des Énigmes de Noël
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                    20 équipes • 5 classes • 4 lutins • 6 salles
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div id="slot-indicator-pill" class="px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="slot-indicator-text">Mode Créneau : Automatique</span>
+            </div>
+
+            <button
+                type="button"
+                id="sound-toggle-btn"
+                onclick="toggleSound()"
+                class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold shadow-xs tactile-btn"
+                title="Activer ou couper les effets sonores"
+            >
+                🔊 Son actif
+            </button>
+
+            <button
+                type="button"
+                onclick="openTeacherModal()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm tactile-btn flex items-center gap-1.5"
+            >
+                <span>⚙️</span>
+                <span>Mode Enseignant</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteneur principal de la borne -->
+    <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 relative z-10">
+
+        <!-- ÉTAPE 1 : Choix de l'énigme (Accueil) -->
+        <section id="step-1-home" class="bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white p-5 sm:p-8">
+            <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+                    Étape 1 • Choisis ton énigme
+                </span>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+                    Quelle énigme venez-vous de résoudre ?
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Touchez le numéro de l'énigme pour indiquer votre classe, votre lutin et valider votre réponse.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <button
+                    type="button"
+                    onclick="selectEnigme(1)"
+                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-sky-300"
+                >
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
+                                Station 1
+                            </span>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 1</div>
+                            <p class="text-sky-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la salle suivante</p>
                         </div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                            1
+                        </div>
+                    </div>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="selectEnigme(2)"
+                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                >
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
+                                Station 2
+                            </span>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 2</div>
+                            <p class="text-emerald-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la salle suivante</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                            2
+                        </div>
+                    </div>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="selectEnigme(3)"
+                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-amber-300"
+                >
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
+                                Station 3
+                            </span>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 3</div>
+                            <p class="text-amber-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la salle suivante</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                            3
+                        </div>
+                    </div>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="selectEnigme(4)"
+                    class="group relative overflow-hidden rounded-3xl p-6 sm:p-7 text-left bg-gradient-to-br from-rose-500 to-red-700 text-white shadow-lg hover:shadow-xl tactile-btn focus:outline-none focus:ring-4 focus:ring-rose-300"
+                >
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
+                                Station 4
+                            </span>
+                            <div class="font-display text-3xl sm:text-4xl font-bold">Énigme 4</div>
+                            <p class="text-rose-100 text-sm mt-1 font-medium">Valider la réponse et découvrir la suite du parcours</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-3xl font-display font-bold group-hover:scale-110 transition-transform">
+                            4
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ÉTAPE 2 : Sélection de la classe puis du lutin (groupe) -->
+        <section id="step-2-team" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <button
+                    type="button"
+                    onclick="goToStep1()"
+                    class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold tactile-btn"
+                >
+                    ← Changer d'énigme
+                </button>
+
+                <span id="step2-enigme-badge" class="px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 font-display font-bold text-sm sm:text-base">
+                    Énigme sélectionnée : 1
+                </span>
+            </div>
+
+            <!-- Sous-étape 2A : Choix de la classe -->
+            <div id="substep-class-select">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+                        Étape 2A • Quelle est votre classe ?
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                        Choisissez la classe de votre maîtresse
+                    </h2>
+                </div>
+
+                <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+
+            <!-- Sous-étape 2B : Choix du lutin (groupe 1 à 4) -->
+            <div id="substep-group-select" class="hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+                    <button
+                        type="button"
+                        onclick="backToClassSelect()"
+                        class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold tactile-btn"
+                    >
+                        ← Autre classe
+                    </button>
+                    <div id="selected-class-pill" class="px-4 py-1.5 rounded-full font-bold text-sm border">
+                        Classe choisie
                     </div>
                 </div>
 
-                <!-- Pied de carte avec compte à rebours -->
-<!-- ... existing code ... -->
-                <!-- 1. Réponses attendues -->
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider mb-2">
+                        Étape 2B • Quel est votre lutin ?
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                        Touchez le lutin de votre groupe
+                    </h2>
+                </div>
+
+                <div id="groups-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ÉTAPE 3 : Saisie et validation de la réponse -->
+        <section id="step-3-answer" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white p-5 sm:p-8 max-w-2xl mx-auto">
+            <div class="flex items-center justify-between gap-3 mb-6">
+                <button
+                    type="button"
+                    onclick="backToGroupSelect()"
+                    class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold tactile-btn"
+                >
+                    ← Changer d'équipe
+                </button>
+                <span id="step3-enigme-pill" class="px-4 py-1.5 rounded-full bg-indigo-600 text-white font-display font-bold text-sm">
+                    Énigme 1
+                </span>
+            </div>
+
+            <!-- Rappel visuel de l'équipe sélectionnée -->
+            <div id="step3-team-banner" class="rounded-2xl p-4 border mb-6 flex items-center justify-between gap-4 bg-slate-50 border-slate-200">
+                <div class="flex items-center gap-3.5">
+                    <div id="step3-lutin-box" class="w-16 h-16 rounded-2xl bg-white p-1.5 border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
+                        <!-- SVG lutin -->
+                    </div>
+                    <div>
+                        <div id="step3-class-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold mb-1">
+                            Classe
+                        </div>
+                        <div id="step3-group-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                            Lutin
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Équipe</span>
+                    <div id="step3-code-label" class="font-display text-lg font-bold text-slate-700">C1G1</div>
+                </div>
+            </div>
+
+            <!-- Formulaire de réponse -->
+            <form id="answer-form" onsubmit="submitAnswer(event)" class="space-y-5">
                 <div>
-                    <h4 class="font-display font-bold text-base text-slate-900 mb-1 border-b pb-1">1. Réponses attendues aux 4 énigmes (plusieurs acceptées)</h4>
+                    <label for="answer-input" class="block font-display text-xl sm:text-2xl font-bold text-slate-900 mb-2 text-center">
+                        Quelle est votre réponse à l'énigme <span id="step3-enigme-num" class="text-indigo-600">1</span> ?
+                    </label>
+                    <input
+                        id="answer-input"
+                        type="text"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        placeholder="Écrivez votre réponse ici..."
+                        class="w-full px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 outline-none text-center font-display text-2xl sm:text-3xl font-bold text-slate-900 bg-white transition"
+                    >
+                </div>
+
+                <!-- Message d'erreur en cas de mauvaise réponse -->
+                <div id="error-box" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-200 px-4 py-3.5 text-center">
+                    <p class="font-display font-bold text-rose-800 text-lg">
+                        Pas tout à fait ! Essayez encore.
+                    </p>
+                    <p class="text-rose-700 text-sm mt-0.5">
+                        Vérifiez votre réponse avec votre groupe puis validez à nouveau.
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display text-xl sm:text-2xl font-bold shadow-lg tactile-btn"
+                >
+                    ✓ Valider ma réponse
+                </button>
+            </form>
+        </section>
+
+        <!-- ÉTAPE 4 : Destination suivante ou Retour au point de départ -->
+        <section id="step-4-result" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-2xl border-2 border-emerald-200 p-5 sm:p-8 max-w-3xl mx-auto">
+            <!-- En-tête de validation -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div class="flex items-center gap-4">
+                    <div id="step4-lutin-avatar" class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 p-1.5 flex items-center justify-center animate-float shrink-0">
+                        <!-- SVG lutin -->
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">
+                            Bravo ! Réponse validée
+                        </span>
+                        <h2 id="step4-title" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">
+                            En route vers la suite !
+                        </h2>
+                        <p id="step4-subtitle" class="text-sm text-slate-600 font-medium"></p>
+                    </div>
+                </div>
+
+                <div class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-center shrink-0">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Retour accueil</div>
+                    <div id="countdown-display" class="font-display text-2xl font-bold text-amber-300">12s</div>
+                </div>
+            </div>
+
+            <!-- Cas A : Orientation vers la salle suivante (Créneaux 1 à 3) -->
+            <div id="step4-next-container" class="py-6 space-y-6">
+                <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-6 sm:p-7 text-center shadow-lg">
+                    <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-indigo-200 mb-1">
+                        Votre prochaine destination
+                    </p>
+                    <div id="next-room-name" class="font-display text-3xl sm:text-4xl font-bold">
+                        Salle 2 — Mme Edot
+                    </div>
+                    <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 text-sm sm:text-base font-bold">
+                        <span>🧩</span>
+                        <span id="next-enigme-label">Énigme à résoudre : Énigme 2</span>
+                    </div>
+                </div>
+
+                <!-- Équipes attendues dans cette salle sur le créneau suivant -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+                    <h3 class="font-display text-base sm:text-lg font-bold text-slate-800 mb-3 text-center">
+                        Équipes attendues dans cette salle au prochain tour :
+                    </h3>
+                    <div id="next-room-teams" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Généré dynamiquement par JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cas B : Retour au point de départ à la dernière énigme -->
+            <div id="step4-finish-container" class="hidden py-6 text-center space-y-5">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
+                    <span>🏆</span>
+                    <span>4 / 4 Énigmes terminées !</span>
+                </div>
+
+                <h3 class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+                    Félicitations ! Vous avez terminé toutes vos énigmes !
+                </h3>
+
+                <div class="rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white p-6 shadow-lg max-w-2xl mx-auto">
+                    <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-100 mb-1">
+                        Retour à votre point de départ
+                    </p>
+                    <div id="finish-origin-class" class="font-display text-2xl sm:text-3xl font-bold">
+                        Mme Déjardin
+                    </div>
+                    <p id="finish-origin-room" class="text-sm sm:text-base text-white/95 font-semibold mt-1.5">
+                        Rejoignez votre maîtresse et votre station de départ.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 max-w-2xl mx-auto text-left">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
+                        Récapitulatif de votre parcours
+                    </p>
+                    <div id="finish-recap-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                        <!-- Généré dynamiquement par JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                    type="button"
+                    onclick="returnHomeNow()"
+                    class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display text-lg font-bold shadow-md tactile-btn"
+                >
+                    Terminer maintenant (Équipe suivante)
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALE MODE ENSEIGNANT -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-4xl mx-auto my-4 border border-slate-200 overflow-hidden">
+            <!-- En-tête de la modale -->
+            <div class="bg-slate-900 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold">
+                        Mode Enseignant — Configuration &amp; Suivi
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Réponses multiples, noms des classes et salles, créneau et avancement des 20 équipes
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeTeacherModal()"
+                    class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xl flex items-center justify-center transition"
+                    aria-label="Fermer"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-7 max-h-[80vh] overflow-y-auto">
+                <!-- 1. Réponses multiples attendues aux 4 énigmes -->
+                <div>
+                    <h3 class="font-display text-lg font-bold text-slate-900 mb-1 pb-1.5 border-b border-slate-200">
+                        1. Réponses attendues aux 4 énigmes (plusieurs réponses acceptées)
+                    </h3>
                     <p class="text-xs text-slate-500 mb-3">
-                        Ajoutez autant de réponses valides que souhaité par énigme (appuyez sur Entrée ou cliquez sur Ajouter, ou séparez par virgule/point-virgule). Accents et majuscules sont gérés automatiquement.
+                        Ajoutez autant de réponses valides que souhaité par énigme (touche Entrée, bouton Ajouter, ou séparation par virgule / point-virgule). Majuscules, accents et espaces superflus sont ignorés automatiquement.
                     </p>
                     <div id="teacher-answers-manager" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- Généré dynamiquement par JS -->
                     </div>
                 </div>
 
-                <!-- 2. Gestion du créneau -->
-<!-- ... existing code ... -->
-        const STORAGE_KEY = "borne_enigmes_noel_config_v2";
-        const PROGRESS_KEY = "borne_enigmes_noel_progress_v2";
+                <!-- 2. Gestion du créneau de rotation -->
+                <div>
+                    <h3 class="font-display text-lg font-bold text-slate-900 mb-1 pb-1.5 border-b border-slate-200">
+                        2. Gestion du créneau de rotation
+                    </h3>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-3">
+                        <select
+                            id="cfg-slot-mode"
+                            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500"
+                        >
+                            <option value="auto">Automatique (selon l'avancement du groupe)</option>
+                            <option value="1">Forcer Créneau 1</option>
+                            <option value="2">Forcer Créneau 2</option>
+                            <option value="3">Forcer Créneau 3</option>
+                            <option value="4">Forcer Créneau 4 (Retour point de départ)</option>
+                        </select>
+                        <span class="text-xs text-slate-500">
+                            En mode automatique, la 4e énigme validée par un groupe le renvoie à son point de départ.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3. Noms des 5 classes et des 6 salles fixes -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 mb-3 pb-1.5 border-b border-slate-200">
+                            3a. Noms des 5 classes d'élèves
+                        </h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded-full bg-blue-600 shrink-0"></span>
+                                <input id="cfg-class-1" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded-full bg-emerald-600 shrink-0"></span>
+                                <input id="cfg-class-2" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0"></span>
+                                <input id="cfg-class-3" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded-full bg-purple-600 shrink-0"></span>
+                                <input id="cfg-class-4" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded-full bg-rose-600 shrink-0"></span>
+                                <input id="cfg-class-5" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-slate-900 mb-3 pb-1.5 border-b border-slate-200">
+                            3b. Noms des 6 salles / postes fixes
+                        </h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 1 :</span>
+                                <input id="cfg-room-1" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 2 :</span>
+                                <input id="cfg-room-2" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 3 :</span>
+                                <input id="cfg-room-3" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Én. 4 :</span>
+                                <input id="cfg-room-4" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Appui 3/4 :</span>
+                                <input id="cfg-room-5" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-20 text-xs font-bold text-slate-500 shrink-0">Appui 1/2 :</span>
+                                <input id="cfg-room-6" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Suivi en temps réel des 20 équipes -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-1.5 border-b border-slate-200">
+                        <h3 class="font-display text-lg font-bold text-slate-900">
+                            4. Suivi des 20 équipes
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="restoreDefaultConfig()"
+                                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                            >
+                                Réinitialiser réglages par défaut
+                            </button>
+                            <button
+                                type="button"
+                                onclick="resetProgress()"
+                                class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition"
+                            >
+                                Effacer la progression des équipes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="dashboard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <!-- Généré dynamiquement par JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pied de la modale -->
+            <div class="bg-slate-50 px-5 sm:px-7 py-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3">
+                <button
+                    type="button"
+                    onclick="closeTeacherModal()"
+                    class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition"
+                >
+                    Annuler
+                </button>
+                <button
+                    type="button"
+                    onclick="saveTeacherSettings()"
+                    class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition"
+                >
+                    Enregistrer la configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "borne_enigmes_noel_config_v3";
+        const PROGRESS_KEY = "borne_enigmes_noel_progress_v3";
 
         const DEFAULT_CONFIG = {
             answers: {
@@ -63,6 +643,165 @@
             slotMode: "auto"
         };
 
+        const CLASS_STYLES = {
+            1: {
+                badge: "bg-blue-100 text-blue-900 border-blue-300",
+                card: "bg-blue-50/90 border-blue-300 hover:border-blue-500",
+                dot: "bg-blue-600",
+                accentText: "text-blue-800"
+            },
+            2: {
+                badge: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                card: "bg-emerald-50/90 border-emerald-300 hover:border-emerald-500",
+                dot: "bg-emerald-600",
+                accentText: "text-emerald-800"
+            },
+            3: {
+                badge: "bg-amber-100 text-amber-950 border-amber-300",
+                card: "bg-amber-50/90 border-amber-300 hover:border-amber-500",
+                dot: "bg-amber-500",
+                accentText: "text-amber-900"
+            },
+            4: {
+                badge: "bg-purple-100 text-purple-900 border-purple-300",
+                card: "bg-purple-50/90 border-purple-300 hover:border-purple-500",
+                dot: "bg-purple-600",
+                accentText: "text-purple-800"
+            },
+            5: {
+                badge: "bg-rose-100 text-rose-900 border-rose-300",
+                card: "bg-rose-50/90 border-rose-300 hover:border-rose-500",
+                dot: "bg-rose-600",
+                accentText: "text-rose-800"
+            }
+        };
+
+        // 4 lutins de Noël illustrés en SVG net
+        const LUTINS = {
+            1: {
+                id: 1,
+                name: "Lutin Jaune",
+                shortName: "Jaune",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+                    <path d="M18 23 L32 8 L46 23 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="32" cy="8" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <rect x="17" y="22" width="30" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fdba74" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fdba74" stroke="#0f172a" stroke-width="2.2"/>
+                    <circle cx="32" cy="33" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+                    <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
+                    <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
+                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.4"/>
+                    <path d="M26 44 L32 51 L38 44" fill="#dc2626" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                </svg>`
+            },
+            2: {
+                id: 2,
+                name: "Lutin Vert",
+                shortName: "Vert",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#84cc16" stroke="#0f172a" stroke-width="3"/>
+                    <path d="M19 23 L34 9 L45 23 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="34" cy="9" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <rect x="18" y="22" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#d99b72" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#d99b72" stroke="#0f172a" stroke-width="2.2"/>
+                    <circle cx="32" cy="33" r="12" fill="#e0a985" stroke="#0f172a" stroke-width="2.4"/>
+                    <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
+                    <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
+                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.4"/>
+                    <path d="M25 44 L32 50 L39 44" fill="#16a34a" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                </svg>`
+            },
+            3: {
+                id: 3,
+                name: "Lutin Rouge",
+                shortName: "Rouge",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#dc2626" stroke="#0f172a" stroke-width="3"/>
+                    <path d="M19 23 L32 8 L45 23 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="32" cy="8" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <rect x="18" y="22" width="28" height="5" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
+                    <circle cx="32" cy="33" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+                    <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
+                    <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
+                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#15803d" stroke="#0f172a" stroke-width="2.4"/>
+                    <path d="M26 44 L32 51 L38 44" fill="#ef4444" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+                </svg>`
+            },
+            4: {
+                id: 4,
+                name: "Lutin Blanc",
+                shortName: "Blanc",
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                    <path d="M19 23 L32 8 L45 23 Z" fill="#e11d48" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="32" cy="8" r="4.5" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.2"/>
+                    <rect x="18" y="22" width="28" height="5" rx="2.5" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="16" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="48" cy="32" rx="4.5" ry="6" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
+                    <circle cx="32" cy="33" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+                    <circle cx="28" cy="32" r="1.7" fill="#0f172a"/>
+                    <circle cx="36" cy="32" r="1.7" fill="#0f172a"/>
+                    <path d="M28 37 Q32 41 36 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M18 54 C18 46 24 44 32 44 C40 44 46 46 46 54 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.4"/>
+                    <rect x="29" y="44" width="6" height="10" fill="#e11d48" stroke="#0f172a" stroke-width="1.8"/>
+                    <circle cx="32" cy="49" r="2" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/>
+                </svg>`
+            }
+        };
+
+        // Matrice de rotation sur 4 créneaux (20 équipes réparties sur 6 postes/salles)
+        const ROTATION_SCHEDULE = {
+            1: [
+                { prof: 1, enigme: 1, teams: ["C1G1", "C2G2", "C3G3", "C4G4"] },
+                { prof: 2, enigme: 2, teams: ["C1G2", "C2G3", "C3G4", "C4G1"] },
+                { prof: 3, enigme: 3, teams: ["C1G3", "C2G4", "C3G1"] },
+                { prof: 4, enigme: 4, teams: ["C1G4", "C2G1", "C3G2"] },
+                { prof: 5, enigme: 3, teams: ["C4G2", "C5G1"] },
+                { prof: 5, enigme: 4, teams: ["C5G3"] },
+                { prof: 6, enigme: 1, teams: ["C5G2"] },
+                { prof: 6, enigme: 2, teams: ["C4G3", "C5G4"] }
+            ],
+            2: [
+                { prof: 1, enigme: 1, teams: ["C5G1", "C1G2", "C2G3", "C3G4"] },
+                { prof: 2, enigme: 2, teams: ["C5G2", "C1G3", "C2G4", "C3G1"] },
+                { prof: 3, enigme: 3, teams: ["C5G3", "C1G4", "C2G1"] },
+                { prof: 4, enigme: 4, teams: ["C5G4", "C1G1", "C2G2"] },
+                { prof: 5, enigme: 3, teams: ["C4G3", "C5G2"] },
+                { prof: 5, enigme: 4, teams: ["C3G3"] },
+                { prof: 6, enigme: 1, teams: ["C4G4"] },
+                { prof: 6, enigme: 2, teams: ["C4G2", "C5G1"] }
+            ],
+            3: [
+                { prof: 1, enigme: 1, teams: ["C4G1", "C5G2", "C1G3", "C2G4"] },
+                { prof: 2, enigme: 2, teams: ["C4G2", "C5G3", "C1G4", "C2G1"] },
+                { prof: 3, enigme: 3, teams: ["C4G3", "C5G4", "C1G1"] },
+                { prof: 4, enigme: 4, teams: ["C4G4", "C5G1", "C1G2"] },
+                { prof: 5, enigme: 3, teams: ["C3G2", "C4G1"] },
+                { prof: 5, enigme: 4, teams: ["C2G3"] },
+                { prof: 6, enigme: 1, teams: ["C3G4"] },
+                { prof: 6, enigme: 2, teams: ["C3G3", "C4G4"] }
+            ],
+            4: [
+                { prof: 1, enigme: 1, teams: ["C3G1", "C4G2", "C5G3", "C1G4"] },
+                { prof: 2, enigme: 2, teams: ["C3G2", "C4G3", "C5G4", "C1G1"] },
+                { prof: 3, enigme: 3, teams: ["C3G3", "C4G4", "C5G1"] },
+                { prof: 4, enigme: 4, teams: ["C3G4", "C4G1", "C5G2"] },
+                { prof: 5, enigme: 3, teams: ["C2G2", "C3G1"] },
+                { prof: 5, enigme: 4, teams: ["C2G4"] },
+                { prof: 6, enigme: 1, teams: ["C2G1"] },
+                { prof: 6, enigme: 2, teams: ["C2G3", "C3G4"] }
+            ]
+        };
+
+        let soundEnabled = true;
         let appConfig = loadConfig();
         let teamProgress = loadProgress();
 
@@ -74,6 +813,16 @@
         let confettiAnimationId = null;
         let draftAnswers = { 1: [], 2: [], 3: [], 4: [] };
 
+        function normalizeText(str) {
+            return (str || "")
+                .toString()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
         function normalizeAnswersList(rawValue) {
             const list = Array.isArray(rawValue)
                 ? rawValue
@@ -84,9 +833,9 @@
             list.forEach(item => {
                 const trimmed = (item || "").toString().trim().replace(/\s+/g, " ");
                 if (!trimmed) return;
-                const normKey = normalizeText(trimmed);
-                if (!seen.has(normKey)) {
-                    seen.add(normKey);
+                const key = normalizeText(trimmed);
+                if (!seen.has(key)) {
+                    seen.add(key);
                     cleaned.push(trimmed);
                 }
             });
@@ -103,10 +852,8 @@
                         const rawAns = parsed.answers && parsed.answers[i] !== undefined
                             ? parsed.answers[i]
                             : DEFAULT_CONFIG.answers[i];
-                        const normalizedList = normalizeAnswersList(rawAns);
-                        mergedAnswers[i] = normalizedList.length > 0
-                            ? normalizedList
-                            : [...DEFAULT_CONFIG.answers[i]];
+                        const list = normalizeAnswersList(rawAns);
+                        mergedAnswers[i] = list.length > 0 ? list : [...DEFAULT_CONFIG.answers[i]];
                     }
                     return {
                         answers: mergedAnswers,
@@ -115,17 +862,25 @@
                         slotMode: parsed.slotMode || "auto"
                     };
                 }
-            } catch (e) {
-                console.warn("Impossible de lire la configuration :", e);
+            } catch (err) {
+                console.warn("Erreur lecture configuration :", err);
             }
             return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+
+        function saveConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (err) {
+                console.warn("Erreur sauvegarde configuration :", err);
+            }
         }
 
         function loadProgress() {
             try {
                 const raw = localStorage.getItem(PROGRESS_KEY);
                 return raw ? JSON.parse(raw) : {};
-            } catch (e) {
+            } catch (err) {
                 return {};
             }
         }
@@ -133,33 +888,315 @@
         function saveProgress() {
             try {
                 localStorage.setItem(PROGRESS_KEY, JSON.stringify(teamProgress));
-            } catch (e) {
-                console.warn("Impossible de sauvegarder la progression :", e);
+            } catch (err) {
+                console.warn("Erreur sauvegarde progression :", err);
             }
         }
 
-        function getTeamSlotAssignment(teamCode, slot) {
-            return ROTATION_SCHEDULE[slot].find(entry => entry.teams.includes(teamCode)) || null;
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById("sound-toggle-btn");
+            if (btn) {
+                btn.textContent = soundEnabled ? "🔊 Son actif" : "🔇 Son coupé";
+            }
         }
-// ... existing code ...
+
+        function playFeedbackSound(isSuccess) {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                if (isSuccess) {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.28);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.3);
+                    });
+                } else {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(175, now + 0.22);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (err) {
+                // Ignore si l'audio est bloqué par le navigateur
+            }
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove("hidden");
+
+            const colors = ["#ef4444", "#22c55e", "#facc15", "#3b82f6", "#ec4899", "#a855f7"];
+            const particles = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 140,
+                w: 7 + Math.random() * 7,
+                h: 5 + Math.random() * 6,
+                vy: 2.5 + Math.random() * 3.8,
+                vx: (Math.random() - 0.5) * 2.5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.16,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+            }
+
+            const startTime = performance.now();
+            function renderFrame(now) {
+                const elapsed = now - startTime;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (elapsed < 2600) {
+                    confettiAnimationId = requestAnimationFrame(renderFrame);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.classList.add("hidden");
+                    confettiAnimationId = null;
+                }
+            }
+
+            confettiAnimationId = requestAnimationFrame(renderFrame);
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            const canvas = document.getElementById("confetti-canvas");
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                canvas.classList.add("hidden");
+            }
+        }
+
+        function clearCountdown() {
+            if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }
+
+        function showSection(sectionId) {
+            ["step-1-home", "step-2-team", "step-3-answer", "step-4-result"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.toggle("hidden", id !== sectionId);
+                }
+            });
+        }
+
+        function updateHeaderSlotIndicator() {
+            const label = document.getElementById("slot-indicator-text");
+            if (!label) return;
+            if (appConfig.slotMode === "auto") {
+                label.textContent = "Mode Créneau : Automatique";
+            } else {
+                label.textContent = `Créneau forcé : ${appConfig.slotMode}`;
+            }
+        }
+
+        function goToStep1() {
+            clearCountdown();
+            stopConfetti();
+            currentEnigme = null;
+            selectedClass = null;
+            selectedGroup = null;
+            currentTeam = null;
+            showSection("step-1-home");
+        }
+
+        function selectEnigme(enigmeNum) {
+            clearCountdown();
+            stopConfetti();
+            currentEnigme = enigmeNum;
+            selectedClass = null;
+            selectedGroup = null;
+            currentTeam = null;
+
+            document.getElementById("step2-enigme-badge").textContent = `Énigme sélectionnée : ${enigmeNum}`;
+            document.getElementById("substep-class-select").classList.remove("hidden");
+            document.getElementById("substep-group-select").classList.add("hidden");
+            renderClassesGrid();
+            showSection("step-2-team");
+        }
+
+        function renderClassesGrid() {
+            const grid = document.getElementById("classes-grid");
+            grid.innerHTML = "";
+
+            for (let c = 1; c <= 5; c++) {
+                const st = CLASS_STYLES[c];
+                const className = appConfig.classes[c];
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => selectClass(c);
+                btn.className = `p-5 rounded-2xl border-2 text-left shadow-xs hover:shadow-md tactile-btn flex items-center justify-between gap-3 ${st.card}`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-5 h-5 rounded-full ${st.dot} shrink-0 shadow-2xs"></span>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider ${st.accentText}">Classe ${c}</div>
+                            <div class="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">${className}</div>
+                        </div>
+                    </div>
+                    <span class="text-slate-400 font-bold text-lg">→</span>
+                `;
+                grid.appendChild(btn);
+            }
+        }
+
+        function selectClass(classNum) {
+            selectedClass = classNum;
+            const st = CLASS_STYLES[classNum];
+            const pill = document.getElementById("selected-class-pill");
+            pill.className = `px-4 py-1.5 rounded-full font-bold text-sm border ${st.badge}`;
+            pill.textContent = appConfig.classes[classNum];
+
+            document.getElementById("substep-class-select").classList.add("hidden");
+            document.getElementById("substep-group-select").classList.remove("hidden");
+            renderGroupsGrid();
+        }
+
+        function backToClassSelect() {
+            selectedClass = null;
+            document.getElementById("substep-group-select").classList.add("hidden");
+            document.getElementById("substep-class-select").classList.remove("hidden");
+        }
+
+        function renderGroupsGrid() {
+            const grid = document.getElementById("groups-grid");
+            grid.innerHTML = "";
+            const st = CLASS_STYLES[selectedClass];
+
+            for (let g = 1; g <= 4; g++) {
+                const lutin = LUTINS[g];
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => selectGroup(g);
+                btn.className = `p-4 sm:p-5 rounded-3xl border-2 bg-white hover:bg-slate-50 ${st.card} shadow-xs hover:shadow-md tactile-btn flex flex-col items-center text-center gap-3`;
+                btn.innerHTML = `
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white p-2 border border-slate-200 shadow-2xs flex items-center justify-center">
+                        ${lutin.svg}
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Groupe ${g}</div>
+                        <div class="font-display text-lg sm:text-xl font-bold text-slate-900">${lutin.name}</div>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            }
+        }
+
+        function selectGroup(groupNum) {
+            selectedGroup = groupNum;
+            currentTeam = `C${selectedClass}G${selectedGroup}`;
+
+            const st = CLASS_STYLES[selectedClass];
+            const lutin = LUTINS[selectedGroup];
+
+            document.getElementById("step3-enigme-pill").textContent = `Énigme ${currentEnigme}`;
+            document.getElementById("step3-enigme-num").textContent = `${currentEnigme}`;
+            document.getElementById("step3-lutin-box").innerHTML = lutin.svg;
+
+            const badge = document.getElementById("step3-class-badge");
+            badge.className = `inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold border mb-1 ${st.badge}`;
+            badge.textContent = appConfig.classes[selectedClass];
+
+            document.getElementById("step3-group-title").textContent = lutin.name;
+            document.getElementById("step3-code-label").textContent = currentTeam;
+
+            const input = document.getElementById("answer-input");
+            input.value = "";
+            input.classList.remove("animate-shake");
+            document.getElementById("error-box").classList.add("hidden");
+
+            showSection("step-3-answer");
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function backToGroupSelect() {
+            selectedGroup = null;
+            currentTeam = null;
+            showSection("step-2-team");
+            document.getElementById("substep-class-select").classList.add("hidden");
+            document.getElementById("substep-group-select").classList.remove("hidden");
+        }
+
+        function parseTeamCode(teamCode) {
+            const match = /^C([1-5])G([1-4])$/.exec(teamCode);
+            if (!match) return { classNum: 1, groupNum: 1 };
+            return {
+                classNum: parseInt(match[1], 10),
+                groupNum: parseInt(match[2], 10)
+            };
+        }
+
+        function getTeamSlotAssignment(teamCode, slot) {
+            const list = ROTATION_SCHEDULE[slot] || [];
+            return list.find(entry => entry.teams.includes(teamCode)) || null;
+        }
+
         function submitAnswer(event) {
             event.preventDefault();
             const input = document.getElementById("answer-input");
-            const userVal = normalizeText(input.value);
-            const expectedList = normalizeAnswersList(appConfig.answers[currentEnigme]);
-            const expectedNormalizedSet = new Set(expectedList.map(ans => normalizeText(ans)));
+            const errorBox = document.getElementById("error-box");
+            const normalizedUserAnswer = normalizeText(input.value);
 
-            if (!userVal) {
+            if (!normalizedUserAnswer) {
                 input.focus();
                 return;
             }
 
-            if (expectedNormalizedSet.has(userVal)) {
+            const acceptedList = normalizeAnswersList(appConfig.answers[currentEnigme] || []);
+            const acceptedNormalizedSet = new Set(acceptedList.map(item => normalizeText(item)));
+
+            if (acceptedNormalizedSet.has(normalizedUserAnswer)) {
+                errorBox.classList.add("hidden");
                 playFeedbackSound(true);
-                handleSuccess();
+                handleValidAnswer();
             } else {
                 playFeedbackSound(false);
-                const errorBox = document.getElementById("error-box");
                 errorBox.classList.remove("hidden");
                 input.classList.remove("animate-shake");
                 void input.offsetWidth;
@@ -168,7 +1205,7 @@
             }
         }
 
-        function computeNextStep(teamCode, solvedEnigme) {
+        function computeDestination(teamCode, solvedEnigme) {
             let detectedSlot = null;
 
             if (appConfig.slotMode !== "auto") {
@@ -185,95 +1222,153 @@
                 }
             }
 
-            if (!detectedSlot) detectedSlot = 1;
+            if (!detectedSlot) {
+                detectedSlot = 1;
+            }
 
-            if (!teamProgress[teamCode]) {
+            if (!Array.isArray(teamProgress[teamCode])) {
                 teamProgress[teamCode] = [];
             }
-            const alreadyRecorded = teamProgress[teamCode].some(
+
+            const alreadyLogged = teamProgress[teamCode].some(
                 item => (typeof item === "object" ? item.enigme : item) === solvedEnigme
             );
-            if (!alreadyRecorded) {
-                const slotEntry = ROTATION_SCHEDULE[detectedSlot].find(e => e.teams.includes(teamCode));
+
+            if (!alreadyLogged) {
+                const slotAssignment = getTeamSlotAssignment(teamCode, detectedSlot);
                 teamProgress[teamCode].push({
                     slot: detectedSlot,
                     enigme: solvedEnigme,
-                    roomName: slotEntry ? (appConfig.rooms[slotEntry.prof] || `Salle ${slotEntry.prof}`) : ""
+                    roomName: slotAssignment ? (appConfig.rooms[slotAssignment.prof] || `Salle ${slotAssignment.prof}`) : ""
                 });
                 saveProgress();
             }
 
-            const totalSolvedCount = teamProgress[teamCode].length;
-            const isLastStepOfGroup = detectedSlot >= 4 || totalSolvedCount >= 4;
+            const completedCount = teamProgress[teamCode].length;
+            const shouldReturnToStart = detectedSlot >= 4 || completedCount >= 4;
 
-            if (isLastStepOfGroup) {
-                const startEntry = getTeamSlotAssignment(teamCode, 1);
+            if (shouldReturnToStart) {
+                const startAssignment = getTeamSlotAssignment(teamCode, 1);
                 return {
                     currentSlot: detectedSlot,
-                    finished: true,
+                    returnToStart: true,
                     originClassName: appConfig.classes[selectedClass],
-                    startRoomName: startEntry ? (appConfig.rooms[startEntry.prof] || `Salle ${startEntry.prof}`) : "",
-                    startEnigme: startEntry ? startEntry.enigme : 1,
+                    startRoomName: startAssignment ? (appConfig.rooms[startAssignment.prof] || `Salle ${startAssignment.prof}`) : "",
+                    startEnigme: startAssignment ? startAssignment.enigme : 1,
                     history: teamProgress[teamCode]
                 };
             }
 
-            const nextSlot = detectedSlot + 1;
-            const nextAssignment = ROTATION_SCHEDULE[nextSlot].find(
-                entry => entry.teams.includes(teamCode)
-            );
-
-            const allGroupsInNextRoom = ROTATION_SCHEDULE[nextSlot]
+            const nextSlot = Math.min(4, detectedSlot + 1);
+            const nextAssignment = getTeamSlotAssignment(teamCode, nextSlot) || ROTATION_SCHEDULE[nextSlot][0];
+            const teamsInSameRoom = ROTATION_SCHEDULE[nextSlot]
                 .filter(entry => entry.prof === nextAssignment.prof)
                 .flatMap(entry => entry.teams);
 
             return {
                 currentSlot: detectedSlot,
                 nextSlot: nextSlot,
-                finished: false,
-                prof: nextAssignment.prof,
+                returnToStart: false,
                 roomName: appConfig.rooms[nextAssignment.prof] || `Salle ${nextAssignment.prof}`,
                 nextEnigme: nextAssignment.enigme,
-                roomTeams: allGroupsInNextRoom
+                roomTeams: teamsInSameRoom
             };
         }
 
-        function handleSuccess() {
-            const result = computeNextStep(currentTeam, currentEnigme);
+        function handleValidAnswer() {
+            const info = computeDestination(currentTeam, currentEnigme);
             const lutin = LUTINS[selectedGroup];
             const className = appConfig.classes[selectedClass];
 
             document.getElementById("step4-lutin-avatar").innerHTML = lutin.svg;
-            document.getElementById("step4-subtitle").innerHTML = `<strong>${className} • ${lutin.name}</strong> — Créneau ${result.currentSlot} validé`;
+            document.getElementById("step4-subtitle").textContent = `${className} • ${lutin.name} • Créneau ${info.currentSlot}`;
 
-            const nextContainer = document.getElementById("step4-next-container");
-            const finishContainer = document.getElementById("step4-finish-container");
+            const nextBox = document.getElementById("step4-next-container");
+            const finishBox = document.getElementById("step4-finish-container");
 
-            if (result.finished) {
-                nextContainer.classList.add("hidden");
-                finishContainer.classList.remove("hidden");
+            if (info.returnToStart) {
+                document.getElementById("step4-title").textContent = "Parcours terminé !";
+                nextBox.classList.add("hidden");
+                finishBox.classList.remove("hidden");
 
-                const originText = result.startRoomName
-                    ? `${result.originClassName} (${result.startRoomName} — point de départ Créneau 1)`
-                    : result.originClassName;
-                document.getElementById("finish-origin-class").textContent = originText;
+                document.getElementById("finish-origin-class").textContent = info.originClassName;
+                document.getElementById("finish-origin-room").textContent = info.startRoomName
+                    ? `Point de départ (Créneau 1) : ${info.startRoomName} — Énigme ${info.startEnigme}`
+                    : "Rejoignez votre classe et votre maîtresse.";
 
                 const recapList = document.getElementById("finish-recap-list");
                 recapList.innerHTML = "";
-                const sortedHistory = [...(result.history || [])].sort((a, b) => (a.slot || 0) - (b.slot || 0));
-                sortedHistory.forEach((stepItem, idx) => {
-                    const slotNum = stepItem.slot || (idx + 1);
-                    const enigmeNum = typeof stepItem === "object" ? stepItem.enigme : stepItem;
-                    const roomLabel = typeof stepItem === "object" && stepItem.roomName ? ` — ${stepItem.roomName}` : "";
-                    const div = document.createElement("div");
-                    div.className = "px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-medium";
-                    div.innerHTML = `<span class="font-bold text-indigo-700">Créneau ${slotNum} :</span> Énigme ${enigmeNum}<span class="text-xs text-slate-500">${roomLabel}</span>`;
-                    recapList.appendChild(div);
+                const sorted = [...(info.history || [])].sort((a, b) => (a.slot || 0) - (b.slot || 0));
+                sorted.forEach((stepObj, index) => {
+                    const slotNum = stepObj.slot || (index + 1);
+                    const enigmeNum = typeof stepObj === "object" ? stepObj.enigme : stepObj;
+                    const roomLabel = typeof stepObj === "object" && stepObj.roomName ? ` (${stepObj.roomName})` : "";
+                    const itemEl = document.createElement("div");
+                    itemEl.className = "px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold";
+                    itemEl.innerHTML = `<span class="text-indigo-700 font-bold">Tour ${slotNum} :</span> Énigme ${enigmeNum}<span class="text-xs text-slate-500 font-normal">${roomLabel}</span>`;
+                    recapList.appendChild(itemEl);
                 });
             } else {
-                finishContainer.classList.add("hidden");
-                nextContainer.classList.remove("hidden");
-// ... existing code ...
+                document.getElementById("step4-title").textContent = "En route vers la salle suivante !";
+                finishBox.classList.add("hidden");
+                nextBox.classList.remove("hidden");
+
+                document.getElementById("next-room-name").textContent = info.roomName;
+                document.getElementById("next-enigme-label").textContent = `Énigme à résoudre : Énigme ${info.nextEnigme}`;
+
+                const teamsContainer = document.getElementById("next-room-teams");
+                teamsContainer.innerHTML = "";
+
+                info.roomTeams.forEach(code => {
+                    const parsed = parseTeamCode(code);
+                    const cStyle = CLASS_STYLES[parsed.classNum] || CLASS_STYLES[1];
+                    const gLutin = LUTINS[parsed.groupNum] || LUTINS[1];
+                    const cLabel = appConfig.classes[parsed.classNum] || `Classe ${parsed.classNum}`;
+                    const isCurrentTeam = code === currentTeam;
+
+                    const card = document.createElement("div");
+                    card.className = `flex items-center gap-3 p-2.5 rounded-xl border ${cStyle.card} ${isCurrentTeam ? "ring-2 ring-indigo-600" : ""}`;
+                    card.innerHTML = `
+                        <div class="w-10 h-10 rounded-xl bg-white p-1 border border-slate-200 shrink-0">
+                            ${gLutin.svg}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-extrabold text-slate-900 truncate">${cLabel}</div>
+                            <div class="text-xs font-semibold text-slate-600">${gLutin.name}${isCurrentTeam ? " • Vous" : ""}</div>
+                        </div>
+                    `;
+                    teamsContainer.appendChild(card);
+                });
+            }
+
+            showSection("step-4-result");
+            launchConfetti();
+            startReturnCountdown(12);
+        }
+
+        function startReturnCountdown(seconds) {
+            clearCountdown();
+            let remaining = seconds;
+            const display = document.getElementById("countdown-display");
+            if (display) display.textContent = `${remaining}s`;
+
+            countdownTimer = setInterval(() => {
+                remaining -= 1;
+                if (display) display.textContent = `${Math.max(0, remaining)}s`;
+                if (remaining <= 0) {
+                    returnHomeNow();
+                }
+            }, 1000);
+        }
+
+        function returnHomeNow() {
+            clearCountdown();
+            stopConfetti();
+            goToStep1();
+        }
+
+        /* --- MODE ENSEIGNANT --- */
+
         function renderAnswersManager() {
             const container = document.getElementById("teacher-answers-manager");
             container.innerHTML = "";
@@ -281,39 +1376,44 @@
             for (let i = 1; i <= 4; i++) {
                 const list = draftAnswers[i] || [];
                 const card = document.createElement("div");
-                card.className = "rounded-2xl border border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-between gap-2.5";
+                card.className = "rounded-2xl border border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-between gap-3";
 
-                const tagsHtml = list.length > 0
+                const chipsHtml = list.length > 0
                     ? list.map((ans, idx) => `
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 shadow-2xs">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800">
                             <span>${ans}</span>
-                            <button type="button" onclick="removeDraftAnswer(${i}, ${idx})" class="text-slate-400 hover:text-rose-600 font-bold leading-none px-0.5" title="Supprimer cette réponse">×</button>
+                            <button
+                                type="button"
+                                onclick="removeDraftAnswer(${i}, ${idx})"
+                                class="text-slate-400 hover:text-rose-600 font-extrabold leading-none px-0.5"
+                                title="Supprimer cette réponse"
+                            >×</button>
                         </span>
                     `).join("")
-                    : `<span class="text-xs italic text-amber-700">Aucune réponse saisie pour l'instant</span>`;
+                    : `<span class="text-xs italic text-amber-800">Aucune réponse configurée</span>`;
 
                 card.innerHTML = `
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="font-display font-bold text-sm text-slate-900">Énigme ${i}</span>
-                            <span class="text-[11px] font-semibold text-slate-500">${list.length} variante(s)</span>
+                            <span class="text-[11px] font-bold text-slate-500">${list.length} réponse(s)</span>
                         </div>
                         <div class="flex flex-wrap gap-1.5 min-h-[30px] mb-2.5">
-                            ${tagsHtml}
+                            ${chipsHtml}
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <input
                             id="cfg-ans-input-${i}"
                             type="text"
-                            placeholder="Ex: réponse ou rep1, rep2"
+                            placeholder="Ajouter une réponse (ou rep1, rep2)"
                             onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftAnswer(${i});}"
-                            class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium outline-none focus:border-indigo-500"
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium outline-none focus:border-indigo-500"
                         >
                         <button
                             type="button"
                             onclick="addDraftAnswer(${i})"
-                            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0"
+                            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0"
                         >
                             Ajouter
                         </button>
@@ -326,11 +1426,13 @@
         function addDraftAnswer(enigmeNum) {
             const input = document.getElementById(`cfg-ans-input-${enigmeNum}`);
             if (!input) return;
-            const rawText = input.value.trim();
-            if (!rawText) return;
+            const raw = input.value.trim();
+            if (!raw) return;
 
-            const combined = normalizeAnswersList([...(draftAnswers[enigmeNum] || []), ...rawText.split(/[,;\n]+/)]);
-            draftAnswers[enigmeNum] = combined;
+            draftAnswers[enigmeNum] = normalizeAnswersList([
+                ...(draftAnswers[enigmeNum] || []),
+                ...raw.split(/[,;\n]+/)
+            ]);
             input.value = "";
             renderAnswersManager();
             const nextInput = document.getElementById(`cfg-ans-input-${enigmeNum}`);
@@ -338,7 +1440,7 @@
         }
 
         function removeDraftAnswer(enigmeNum, index) {
-            if (!draftAnswers[enigmeNum]) return;
+            if (!Array.isArray(draftAnswers[enigmeNum])) return;
             draftAnswers[enigmeNum].splice(index, 1);
             renderAnswersManager();
         }
@@ -348,6 +1450,7 @@
                 draftAnswers[i] = normalizeAnswersList(appConfig.answers[i] || []);
             }
             renderAnswersManager();
+
             for (let c = 1; c <= 5; c++) {
                 document.getElementById(`cfg-class-${c}`).value = appConfig.classes[c] || "";
             }
@@ -368,32 +1471,41 @@
             for (let i = 1; i <= 4; i++) {
                 const pendingInput = document.getElementById(`cfg-ans-input-${i}`);
                 if (pendingInput && pendingInput.value.trim()) {
-                    draftAnswers[i] = normalizeAnswersList([...(draftAnswers[i] || []), ...pendingInput.value.split(/[,;\n]+/)]);
+                    draftAnswers[i] = normalizeAnswersList([
+                        ...(draftAnswers[i] || []),
+                        ...pendingInput.value.split(/[,;\n]+/)
+                    ]);
                 }
-                const cleanedList = normalizeAnswersList(draftAnswers[i] || []);
-                if (cleanedList.length > 0) {
-                    appConfig.answers[i] = cleanedList;
+                const cleaned = normalizeAnswersList(draftAnswers[i] || []);
+                if (cleaned.length > 0) {
+                    appConfig.answers[i] = cleaned;
                 }
             }
+
             for (let c = 1; c <= 5; c++) {
                 const val = document.getElementById(`cfg-class-${c}`).value.trim();
                 if (val) appConfig.classes[c] = val;
             }
+
             for (let p = 1; p <= 6; p++) {
                 const val = document.getElementById(`cfg-room-${p}`).value.trim();
                 if (val) appConfig.rooms[p] = val;
             }
+
             appConfig.slotMode = document.getElementById("cfg-slot-mode").value;
-
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
-            } catch (e) {
-                console.warn("Erreur sauvegarde localStorage:", e);
-            }
-
+            saveConfig();
             updateHeaderSlotIndicator();
-            renderClassesGrid();
+            if (!document.getElementById("step-2-team").classList.contains("hidden")) {
+                renderClassesGrid();
+            }
             closeTeacherModal();
+        }
+
+        function restoreDefaultConfig() {
+            appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            saveConfig();
+            openTeacherModal();
+            updateHeaderSlotIndicator();
         }
 
         function resetProgress() {
@@ -408,19 +1520,48 @@
 
             for (let c = 1; c <= 5; c++) {
                 const st = CLASS_STYLES[c];
-                const cName = appConfig.classes[c];
+                const className = appConfig.classes[c];
 
                 for (let g = 1; g <= 4; g++) {
-                    const tCode = `C${c}G${g}`;
+                    const teamCode = `C${c}G${g}`;
                     const lutin = LUTINS[g];
-                    const solved = teamProgress[tCode] || [];
-
-                    // Déterminer où l'équipe est attendue maintenant
+                    const solved = teamProgress[teamCode] || [];
+                    const isFinished = solved.length >= 4;
                     const nextSlot = Math.min(4, solved.length + 1);
-                    const assign = ROTATION_SCHEDULE[nextSlot].find(e => e.teams.includes(tCode));
-                    const isAllDone = solved.length >= 4;
+                    const assign = getTeamSlotAssignment(teamCode, nextSlot);
 
-                    const statusText = isAllDone
-                        ? `Retour point de départ (${cName})`
-                        : `Én. ${assign.enigme} (${appConfig.rooms[assign.prof]})`;
-// ... existing code ...
+                    const statusLabel = isFinished
+                        ? `Retour départ (${className})`
+                        : (assign ? `Én. ${assign.enigme} • ${appConfig.rooms[assign.prof]}` : "En cours");
+
+                    const item = document.createElement("div");
+                    item.className = `rounded-xl border p-2.5 flex items-center gap-2.5 ${st.card}`;
+                    item.innerHTML = `
+                        <div class="w-9 h-9 rounded-lg bg-white p-0.5 border border-slate-200 shrink-0">
+                            ${lutin.svg}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs font-extrabold text-slate-900 truncate">${className} • ${lutin.shortName}</span>
+                                <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white/80 text-slate-800 shrink-0">${solved.length}/4</span>
+                            </div>
+                            <div class="text-[11px] font-medium text-slate-600 truncate mt-0.5">${statusLabel}</div>
+                        </div>
+                    `;
+                    grid.appendChild(item);
+                }
+            }
+        }
+
+        window.addEventListener("resize", () => {
+            const canvas = document.getElementById("confetti-canvas");
+            if (canvas && !canvas.classList.contains("hidden")) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        updateHeaderSlotIndicator();
+    </script>
+</body>
+</html>
